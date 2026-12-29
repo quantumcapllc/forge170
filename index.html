@@ -1404,8 +1404,6 @@ function vToday(){
   }
   const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   if(!standalone&&!st.installHidden)h+=`<div class="banner" style="color:var(--chalk);background:var(--surface2);border-color:var(--line)"><span>Install it: tap <b>Share</b> <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-2px"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>, then <b>Add to Home Screen</b>.</span><button class="chip" data-act="dismiss-install">Hide</button></div>`;
-  const nData=Object.keys(d.weights).length+Object.keys(d.sessions).length;const since=st.lastBackup?Math.floor((Date.now()-st.lastBackup)/DAY):null;
-  if(nData>3&&(since==null||since>=7))h+=`<div class="banner"><span>${since==null?'No backup yet.':`Last backup ${since} days ago.`} Your data lives only on this phone.</span><button class="btn sm primary" data-act="backup-file">Back up</button></div>`;
   // hero
   const C=2*Math.PI*64,off=C*(1-(a.pct||0));
   const etaTxt=a.eta?shortDate(a.eta):'—';
@@ -1457,6 +1455,7 @@ function vToday(){
   h+=`</div><div class="legend">${GROUPS.map(g=>`<span><i style="background:${GC[g]}"></i>${g}</span>`).join('')}<span><i style="background:var(--chalk);border-radius:50%;width:6px;height:6px"></i>Weighed in</span></div></div>`;
   // insights
   h+=`<div class="card"><h3>Coach notes</h3><div>${insights(d,a,ws).join('')}</div></div>`;
+  if(backupDue(d))h+=`<button class="btn sm" style="color:var(--muted);font-weight:600;align-self:center" data-act="backup-file">${st.lastBackup?`Last backup ${shortDate(st.lastBackup)}`:'No backup yet'} · <span style="text-decoration:underline;text-underline-offset:3px">Back up</span></button>`;
   return h+'</div>';
 }
 function greet(){const h=new Date().getHours();return h<5?'Late session?':h<12?'Morning. Weigh in.':h<17?'Time to lift.':'Evening grind.'}
@@ -1692,8 +1691,8 @@ function settingsSheet(){
   <div class="row"><label class="btn ghost sm grow" for="imp-f" style="cursor:pointer">Restore from file</label><button class="btn ghost sm grow" data-act="import-show">Paste backup</button></div>
   <input type="file" id="imp-f" accept="application/json,.json,text/plain" hidden>
   <div id="imp" hidden><div class="field"><label for="imp-t">Paste backup text</label><textarea id="imp-t"></textarea></div><button class="btn ghost block" data-act="import">Import and merge</button></div>
-  <p class="mono muted" style="font-size:11px;margin:0">FORGE 170 · VERSION 12</p>
-  <p class="muted" style="font-size:12px;margin:0">Your data is stored only on this phone. ${st.lastBackup?`Last backup: ${shortDate(st.lastBackup)}.`:'No backup yet.'} Save a backup file to iCloud Drive once a week so you never lose your history. Imports merge with what's here and never delete anything.</p>`;
+  <p class="mono muted" style="font-size:11px;margin:0">FORGE 170 · VERSION 13</p>
+  <p class="muted" style="font-size:12px;margin:0">Your data is stored only on this phone. <span id="bk-line">${backupLine()}</span> Save a backup file to iCloud Drive once a week so you never lose your history. Imports merge with what's here and never delete anything.</p>`;
 }
 function summarySheet(s,prs){
   const bw=latestBW(S);let sets=0,v=0;s.ex.forEach(e=>{const inf=exInfo(e.n);e.sets.forEach(st=>{sets++;v+=vol(st,inf,bw)})});
@@ -1882,18 +1881,23 @@ document.addEventListener('click',e=>{
   }
 });
 function backupJSON(){return JSON.stringify({app:'forge170',v:1,exported:new Date().toISOString(),settings:S.settings,weights:S.weights,sessions:S.sessions})}
-function markBackup(){S.settings.lastBackup=Date.now();saveSettings()}
+/* Reminder is one quiet line at the bottom of Today: 14 days after a backup, or 7 after the share sheet was last opened.
+   iPhone doesn't always report back once a file has been shared, so opening the sheet is recorded separately. */
+function backupDue(d){const st=d.settings,n=Object.keys(d.weights).length+Object.keys(d.sessions).length;return n>3&&Date.now()>=Math.max((+st.lastBackup||0)+14*DAY,(+st.backupTried||0)+7*DAY)}
+function backupLine(){const st=S.settings,l=+st.lastBackup||0,t=+st.backupTried||0;return (l?`Last backup: ${shortDate(l)}.`:'No backup yet.')+(t>l?` Backup opened ${shortDate(t)}, but the phone didn't confirm it was saved.`:'')}
+function backupShown(){const e=$('#bk-line');if(e)e.textContent=backupLine();if(tab==='today')render()}
+function markBackup(){S.settings.lastBackup=Date.now();saveSettings();backupShown()}
 async function backupFile(){
   const txt=backupJSON();const name=`forge170-backup-${today()}.json`;
   try{const f=new File([txt],name,{type:'application/json'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Forge 170 backup'});markBackup();toast('Backup saved');render();return}}
-  catch(e){if(e&&e.name==='AbortError')return}
+    if(navigator.canShare&&navigator.canShare({files:[f]})){S.settings.backupTried=Date.now();saveSettings();const sh=navigator.share({files:[f],title:'Forge 170 backup'});backupShown();await sh;markBackup();toast('Backup saved');return}}
+  catch(e){if(e&&e.name==='AbortError'){backupShown();return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);markBackup();toast('Backup downloaded');
 }
 function importText(txt){
   let j;try{j=JSON.parse(txt)}catch(e){toast('That file is not a Forge backup.');return}
   if(!j||(!j.weights&&!j.sessions)){toast('That file is not a Forge backup.');return}
-  const keep={lastBackup:S.settings.lastBackup,installHidden:S.settings.installHidden};
+  const keep={lastBackup:S.settings.lastBackup,installHidden:S.settings.installHidden,backupTried:S.settings.backupTried};
   if(j.settings){const custom=[...(S.settings.custom||[])];(j.settings.custom||[]).forEach(c=>{if(!custom.some(x=>x.n===c.n))custom.push(c)});S.settings=Object.assign({},DEF_SETTINGS,S.settings,upSettings(j.settings),keep,{custom})}
   let nw=0,ns=0;Object.entries(j.weights||{}).forEach(([k,v])=>{if(!S.weights[k])nw++;S.weights[k]=Object.assign({},S.weights[k]||{},v)});
   Object.entries(j.sessions||{}).forEach(([k,v])=>{if(!S.sessions[k])ns++;S.sessions[k]=v});
