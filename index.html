@@ -156,10 +156,33 @@ h3{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:.03e
 .fring{display:grid;grid-template-columns:58px 1fr;gap:10px;align-items:center;min-width:0}
 .qchips{display:flex;flex-wrap:wrap;gap:6px}
 .food{display:grid;grid-template-columns:1fr auto auto 30px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
-.food>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.food>span:first-child,.food>.fn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .food .fk{font-family:var(--mono);font-size:11.5px;color:var(--muted);text-align:right;white-space:nowrap}
 .food .fx{width:30px;height:30px;border-radius:9px;color:var(--faint);font-size:19px}
 .food .fx:active{background:var(--surface3);color:var(--red)}
+.food>.fn{text-align:left;padding:4px 0}
+.fsearch{display:flex;align-items:center;gap:10px;width:100%;height:50px;padding:0 14px;border-radius:14px;background:var(--surface2);border:1px solid var(--line);color:var(--muted);font-size:16px;font-weight:600;text-align:left}
+.fsearch:active{background:var(--surface3)}
+/* extra room at the bottom so results can scroll clear of the phone keyboard */
+.sheet.tall{height:88vh;height:88dvh;padding-bottom:45vh}
+.fhead{position:sticky;top:-10px;z-index:2;background:var(--surface);display:flex;flex-direction:column;gap:10px;padding:6px 0}
+.fbox{position:relative}.fbox input{width:100%;height:52px;border-radius:14px;background:var(--surface2);border:1px solid var(--line);padding:0 46px 0 14px;font-size:17px}
+.fbox input:focus{outline:none;border-color:var(--red)}
+.fbox button{position:absolute;right:4px;top:4px;width:44px;height:44px;font-size:22px;color:var(--muted)}
+.frow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.frow .fmain{min-width:0;text-align:left;padding:10px 0}.frow .fmain b{display:block;font-size:15px}.frow .fmain small{color:var(--muted);font-family:var(--mono);font-size:11.5px}
+.fplus,.fstep button{width:44px;height:44px;border-radius:12px;background:var(--surface2);font-size:22px;font-weight:700}
+.fplus:active,.fstep button:active{background:var(--red);color:var(--ink)}
+.fstep{display:flex;align-items:center;gap:6px}.fstep b{min-width:26px;text-align:center;font-family:var(--display);font-size:20px;color:var(--green)}
+.fnone{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding:14px;border-radius:14px;background:var(--surface2);font-size:12.5px;color:var(--muted)}.fnone>b{font-size:14.5px;color:var(--chalk)}
+.fnone .fsizes button{background:var(--surface3)}
+.fsizes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fsizes button{min-height:48px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);color:var(--chalk);padding:5px 4px}
+.fsizes b{display:block;font-size:13px}.fsizes small{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.fsizes button.on{border-color:var(--yellow);background:color-mix(in srgb,var(--yellow) 18%,var(--surface2))}
+.fdoubt{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);padding:0 0 10px}
+.fqty{display:grid;grid-template-columns:52px 1fr 52px;gap:8px}.fqty button{height:46px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-size:22px;font-weight:700}.fqty input{text-align:center}
+#frest{display:flex;flex-direction:column;gap:14px}#frest[hidden],#fcats[hidden],.fbox button[hidden]{display:none}
+details>summary{padding:8px 0;font-weight:700;font-size:14px;cursor:pointer}details[open]{display:flex;flex-direction:column;gap:12px}
 .parse .food{grid-template-columns:1fr auto auto}
 .food.unk span:first-child{color:var(--yellow)}
 .optgrid{display:flex;flex-wrap:wrap;gap:6px}
@@ -537,7 +560,7 @@ let toastT;
 function toast(msg,kind){const t=$('#toast');t.textContent=msg;t.className='toast show '+(kind||'');clearTimeout(toastT);toastT=setTimeout(()=>t.className='toast '+(kind||''),2600)}
 function openSheet(html,onMount){
   const sc=$('#scrim'),sh=$('#sheet');$('#sheetIn').innerHTML='<div class="grab"></div>'+html;
-  sc.hidden=false;sh.hidden=false;sh.scrollTop=0;requestAnimationFrame(()=>requestAnimationFrame(()=>{sc.classList.add('open');sh.classList.add('open')}));
+  sh.classList.remove('tall');sc.hidden=false;sh.hidden=false;sh.scrollTop=0;requestAnimationFrame(()=>requestAnimationFrame(()=>{sc.classList.add('open');sh.classList.add('open')}));
   onMount&&onMount($('#sheetIn'));
 }
 function closeSheet(){const sc=$('#scrim'),sh=$('#sheet');sc.classList.remove('open');sh.classList.remove('open');setTimeout(()=>{sc.hidden=true;sh.hidden=true;$('#sheetIn').innerHTML=''},420)}
@@ -644,6 +667,568 @@ const FOODS=[
  ['chips','Chips (small bag)',['chips','crisps'],160,2],['cookie','Cookie (large)',['cookie'],150,2],['smcookie','Small cookie',['small cookie','mini cookie','little cookie','cookie bite'],50,.6],['chocsq','Chocolate square',['chocolate square','piece of chocolate','square of chocolate'],50,.7],['biscuit','Tea biscuit',['tea biscuit','biscuit'],35,.5],['chocolate','Chocolate (bar)',['chocolate'],230,3],['icecream','Ice cream (cup)',['ice cream'],270,5],
  ['beer','Beer',['beer'],150,1.5],['wine','Wine (glass)',['wine'],125,0],['soda','Soda (can)',['soda','coke','pepsi'],140,0],['oj','Orange juice (cup)',['orange juice','juice'],110,2]
 ].map(([id,n,a,kcal,p,g])=>({id,n,a,kcal,p,g}));
+/* bigger food list: name (serving)|other names|kcal|protein g|serving grams. Typical portions, so treat them as estimates. */
+const FOOD_DB=`
+#Persian
+Joojeh kabab (skewer)|joojeh,jujeh,joojeh kabab,chicken kabab,chicken skewer,shish tawook|280|42|180
+Joojeh (1 piece)|joojeh piece,piece of joojeh,chicken kabab piece|45|7|30
+Koobideh kabab (skewer)|koobideh,kubideh,kobideh,koobideh kabab,kabab,kofta kabab,kafta kabab,kafta,kofta,ground beef kabab|230|17|95
+Barg kabab (skewer)|barg,kabab barg,beef kabab,steak kabab,shish kabab|300|38|150
+Kabab with rice (1 skewer, plate)|chelo kabab,chelow kabab,kabab with rice,kabab and rice,kabab plate|640|25|400
+Joojeh with rice (plate)|joojeh with rice,joojeh and rice,zereshk polo,zereshk polo ba morgh,chicken kabab plate|700|48|430
+Ghormeh sabzi (no rice, cup)|ghormeh sabzi,ghorme sabzi,gormeh sabzi,qormeh sabzi,herb stew,sabzi|320|24|250
+Ghormeh sabzi with rice (plate)|ghormeh sabzi with rice,ghormeh sabzi and rice,ghorme sabzi with rice,ghorme sabzi and rice|620|29|480
+Gheymeh (no rice, cup)|gheymeh,gheimeh,gheyme,gheime,ghaimeh,qeymeh,split pea stew|330|22|250
+Gheymeh with rice (plate)|gheymeh with rice,gheymeh and rice,gheimeh with rice,gheimeh and rice,gheyme with rice|640|27|480
+Tahdig with stew (plate)|tahdig gheymeh,tahdig gheimeh,tahdig ghormeh sabzi,tahdig with stew,tahdig and stew|750|22|400
+Tahdig (piece)|tahdig,tadig,crispy rice|200|3|80
+Fesenjan (no rice, cup)|fesenjan,fesenjoon,pomegranate walnut stew|500|26|250
+Fesenjan with rice (plate)|fesenjan with rice,fesenjan and rice,fesenjoon with rice|800|31|480
+Khoresh bademjan (no rice, cup)|bademjan,bademjoon,khoresh bademjan,eggplant stew|300|18|250
+Khoresh karafs (no rice, cup)|karafs,khoresh karafs,celery stew|280|20|250
+Abgoosht (bowl)|abgoosht,abgusht,dizi,lamb broth|450|35|450
+Haleem (small bowl)|haleem,halim|300|18|250
+Ash reshteh (bowl)|ash reshteh,aash reshteh,ash,aash,noodle soup persian|380|17|400
+Ash anar (bowl)|ash anar,pomegranate soup|320|14|400
+Soup jo (bowl)|soup jo,barley soup|220|9|350
+Adasi (bowl)|adasi,persian lentils|280|17|300
+Lubia polo (plate)|lubia polo,loobia polo,green bean rice|600|26|400
+Adas polo (plate)|adas polo,lentil rice|580|18|400
+Baghali polo with meat (plate)|baghali polo,baghali polo ba mahicheh,dill rice|850|50|550
+Lamb shank|mahicheh,lamb shank|450|50|230
+Tahchin (slice)|tahchin,tah chin|450|24|250
+Sabzi polo with fish (plate)|sabzi polo,sabzi polo mahi|700|42|450
+Albaloo polo (plate)|albaloo polo,sour cherry rice|650|25|400
+Saffron rice (cup)|chelo,chelow,polo,saffron rice,persian rice|230|4|165
+Kuku sabzi (slice)|kuku sabzi,kookoo sabzi,kuku,kookoo,herb frittata|170|8|100
+Kuku sibzamini (piece)|kuku sibzamini,kookoo sibzamini,potato patty|140|4|80
+Shami (piece)|shami,shami kabab|180|10|75
+Koofteh (large)|koofteh,koofteh tabrizi,persian meatball|400|24|250
+Dolmeh (piece)|dolmeh,dolma,stuffed grape leaf,stuffed grape leaves|45|1.2|30
+Stuffed pepper|dolmeh felfel,stuffed pepper|270|14|250
+Mirza ghasemi (cup)|mirza ghasemi,mirza qasemi,eggplant dip|230|7|220
+Kashk bademjan (½ cup)|kashk bademjan,kashke bademjan,kashk e bademjan|200|5|140
+Salad olivieh (cup)|olivieh,olivier,salad olivieh,olivier salad,persian potato salad|400|15|220
+Mast o khiar (½ cup)|mast o khiar,mast khiar,mast o musir,yogurt dip,yogurt and cucumber,tzatziki|80|5|130
+Salad shirazi (cup)|shirazi,salad shirazi,shirazi salad,cucumber tomato salad|60|1.5|170
+Sangak (palm-size piece)|sangak,noon,naan sangak|100|3.5|40
+Barbari (palm-size piece)|barbari|130|4|50
+Lavash (sheet)|lavash|170|5|60
+Noon panir sabzi (plate)|noon panir,noon o panir,bread and feta,naan panir|300|13|130
+Feta (1 oz)|feta,panir,feta cheese|75|4|28
+Kaleh pacheh (bowl)|kaleh pacheh,kale pache|500|40|400
+Jigar (skewer)|jigar,liver kabab|130|19|80
+Omelette, Persian tomato|persian omelette,tomato omelette,omlet gojeh|260|13|220
+Zoolbia bamieh (2 pieces)|zoolbia,bamieh,zoolbia bamieh|220|2|60
+Baklava (small piece)|baklava|170|2.5|40
+Sholeh zard (½ cup)|sholeh zard,shole zard,saffron pudding|230|3|150
+Halva (2 tbsp)|halva,halvah|170|3|35
+Faloodeh (cup)|faloodeh,faludeh|250|1|180
+Bastani (scoop)|bastani,saffron ice cream|210|4|90
+Gaz or sohan (piece)|gaz,sohan,persian nougat|80|1|18
+Doogh (glass)|doogh,ayran|75|4|240
+Persian tea with sugar cube|chai with sugar|20|0|240
+Lavashak (piece)|lavashak,fruit leather,fruit roll up|70|.5|20
+#Breakfast
+Fried egg|fried egg,over easy,sunny side up|90|6.3|46
+Scrambled eggs (2)|scrambled egg,egg scramble|200|13|122
+Poached egg|poached egg|72|6.3|50
+Omelette (2 eggs)|omelette,omelet|200|13|125
+Cheese omelette (3 eggs)|cheese omelette,cheese omelet|390|26|185
+Veggie omelette (3 eggs)|veggie omelette,vegetable omelette,veggie omelet|320|22|250
+Egg whites (½ cup)|egg white|63|13|122
+Shakshuka (2 eggs)|shakshuka|320|17|350
+Egg and cheese sandwich|egg and cheese,egg sandwich,egg and cheese sandwich|420|19|150
+Bacon, egg and cheese|bacon egg and cheese,bec,bacon egg cheese|520|26|180
+Sausage, egg and cheese|sausage egg and cheese,sausage egg cheese|600|27|200
+Breakfast burrito|breakfast burrito,egg burrito|650|28|300
+Avocado toast (slice)|avocado toast|250|6|130
+Avocado toast with egg|avocado toast with egg,avocado toast and egg|330|12|180
+French toast (2 slices)|french toast|350|13|170
+Waffle|waffle|220|6|75
+Eggs Benedict|egg benedict,benedict|700|30|300
+Hash browns|hash brown|210|2|80
+Home fries (cup)|home fries,breakfast potatoes|250|4|170
+Large bagel (deli)|large bagel,deli bagel,everything bagel|340|13|125
+Bagel with lox|bagel with lox,bagel and lox,lox bagel,salmon bagel|480|24|200
+Bagel with butter|bagel with butter,buttered bagel|290|7|85
+English muffin|english muffin|130|5|57
+Toast with butter|toast with butter,buttered toast,bread and butter|115|3|35
+Toast with jam|toast with jam,toast and jam|130|3|50
+Toast with peanut butter|peanut butter toast,toast with peanut butter,pb toast|180|7|47
+Cereal with milk (bowl)|cereal,cereal with milk,cereal and milk,cornflakes,cheerios|260|10|280
+Granola with yogurt (bowl)|granola with yogurt,yogurt and granola,parfait,yogurt parfait|350|14|280
+Granola (½ cup)|granola cereal|250|6|55
+Overnight oats|overnight oats|380|15|300
+Oatmeal with banana and PB|oatmeal with peanut butter,oatmeal with banana and peanut butter,oatmeal and peanut butter|360|11|380
+Oatmeal packet|oatmeal packet,oat meal,instant oatmeal|140|4|40
+Muffin (large)|muffin,blueberry muffin,banana muffin|420|6|115
+Banana bread (slice)|banana bread|230|3|70
+Scone|scone|400|6|115
+Cinnamon roll|cinnamon roll,cinnamon bun|400|6|110
+Donut, glazed|donut,doughnut,glazed donut|250|4|60
+Chocolate croissant|chocolate croissant,pain au chocolat|300|5|70
+Almond croissant|almond croissant|430|9|100
+Danish|danish,pastry|300|5|80
+Acai bowl|acai bowl,acai|450|7|350
+Chia pudding (cup)|chia pudding|280|9|240
+Smoothie, fruit (16 oz)|fruit smoothie,green smoothie|280|4|450
+#Protein
+Rotisserie chicken (¼, with skin)|rotisserie chicken,roast chicken,quarter chicken|350|42|170
+Chicken leg (drumstick)|chicken leg,drumstick|130|17|70
+Chicken wings (6)|chicken wing,wing,buffalo wing|480|38|170
+Fried chicken (piece)|fried chicken,kfc|320|24|140
+Chicken cutlet (breaded)|chicken cutlet,breaded chicken,chicken schnitzel,schnitzel,milanese|400|35|170
+Chicken nuggets (6)|chicken nugget,nugget|280|14|96
+Chicken tenders (3)|chicken tender,chicken finger,chicken strip|380|26|140
+Chicken sausage (link)|chicken sausage|140|14|85
+Orange chicken|orange chicken,sesame chicken,general tso,general tso chicken|700|32|330
+Turkey breast (4 oz)|turkey breast,turkey,sliced turkey|150|33|113
+Turkey, deli (3 slices)|deli turkey,turkey slices,lunch meat,cold cuts|60|11|56
+Ground turkey (6 oz)|ground turkey|345|46|170
+Turkey burger patty|turkey burger patty,turkey patty|190|22|113
+Ham (3 slices)|ham,deli ham|90|14|84
+Ribeye steak (8 oz)|ribeye,rib eye|620|54|227
+New York strip (8 oz)|new york strip,strip steak,ny strip|520|60|227
+Sirloin (6 oz)|sirloin|360|46|170
+Filet mignon (6 oz)|filet mignon,tenderloin|400|45|170
+Skirt steak (6 oz)|skirt steak,carne asada|400|44|170
+Prime rib (10 oz)|prime rib|980|64|284
+Short ribs (6 oz)|short rib|680|38|170
+Beef brisket (6 oz)|brisket|490|48|170
+Roast beef (4 oz)|roast beef,deli roast beef|200|32|113
+Beef jerky (1 oz)|jerky,beef jerky,meat stick|116|9.4|28
+Meatballs (3)|meatball|280|18|115
+Meatloaf (slice)|meatloaf|300|20|140
+Lamb chop|lamb chop|250|22|90
+Lamb (6 oz)|lamb,roast lamb,leg of lamb|440|43|170
+Gyro meat (4 oz)|gyro meat,shawarma meat|300|20|113
+Pork chop (6 oz)|pork chop,pork|390|46|170
+Pulled pork (4 oz)|pulled pork|270|22|113
+BBQ ribs (½ rack)|bbq ribs,rib,baby back ribs|700|45|280
+Hot dog with bun|hot dog,hotdog,frankfurter|310|11|100
+Pepperoni (1 oz)|pepperoni,salami|138|6|28
+Cod (6 oz)|cod,white fish,fish,tilapia,halibut,sea bass,branzino|180|39|170
+Smoked salmon (2 oz)|smoked salmon,lox|66|10|57
+Tuna salad (½ cup)|tuna salad|190|16|100
+Chicken salad (½ cup)|mayo chicken salad,deli chicken salad|250|14|110
+Seared tuna (6 oz)|seared tuna,ahi tuna,tuna steak|220|50|170
+Sardines (can)|sardine|190|23|92
+Fish and chips|fish and chips|900|35|450
+Fried calamari|calamari,fried calamari,squid|400|20|170
+Crab cake|crab cake|160|14|80
+Lobster tail|lobster,lobster tail|130|27|145
+Scallops (6 oz)|scallop|190|35|170
+Seitan (4 oz)|seitan|160|28|113
+Tempeh (4 oz)|tempeh|220|22|113
+Veggie burger patty|veggie burger patty,black bean burger patty|130|11|75
+Beyond or Impossible patty|beyond burger,impossible burger,beyond patty,impossible patty|240|20|113
+Falafel (piece)|falafel|60|2.3|18
+#Dairy
+Yogurt, plain whole milk (cup)|plain yogurt,whole milk yogurt,mast|150|8.5|245
+Greek yogurt cup (5.3 oz, flavored)|yogurt cup,chobani,fage,flavored yogurt,vanilla yogurt|120|12|150
+Skyr (cup, 5.3 oz)|skyr,siggis|110|15|150
+Labneh (2 tbsp)|labneh|60|3|30
+Kefir (cup)|kefir|140|9|245
+Skim milk (cup)|skim milk,fat free milk|83|8|245
+2% milk (cup)|2% milk,low fat milk,1% milk|122|8|245
+Almond milk (cup)|almond milk|35|1|240
+Oat milk (cup)|oat milk,oatly|120|3|240
+Soy milk (cup)|soy milk|105|7|243
+Chocolate milk (cup)|chocolate milk|200|8|250
+Fairlife protein shake (bottle)|core power,fairlife,bottled protein shake,milk protein,ready to drink protein shake|170|26|414
+Premier Protein shake (bottle)|premier protein,premier shake|160|30|325
+Muscle Milk (bottle)|muscle milk|220|25|414
+String cheese|string cheese,cheese stick,mozzarella stick cheese|80|7|28
+Mozzarella (1 oz)|mozzarella,burrata,fresh mozzarella|85|6|28
+Parmesan (2 tbsp)|parmesan,grated cheese|42|4|10
+Butter (tbsp)|butter|102|.1|14
+Sour cream (2 tbsp)|sour cream|55|.7|29
+Heavy cream (tbsp)|cream,heavy cream,half and half|50|.4|15
+Whipped cream (2 tbsp)|whipped cream|25|.2|8
+#Grains & bread
+Brown rice (cup)|brown rice|218|4.5|195
+Fried rice (cup)|fried rice|330|10|200
+Rice and beans (cup)|rice and beans,beans and rice|270|9|220
+Couscous (cup)|couscous|176|6|157
+Bulgur (cup)|bulgur|150|5.6|182
+Farro (cup)|farro,barley|220|8|180
+Bread (slice)|white bread,wheat bread,whole wheat bread,sourdough,slice of bread|90|3.5|35
+Pita|pita,pita bread|165|5.5|60
+Naan|naan,garlic naan|270|9|90
+Brioche|brioche,brioche bread,brioche bun|160|4.5|50
+Baguette (4 in. piece)|baguette,french bread,ciabatta|180|7|65
+Garlic bread (slice)|garlic bread|170|4|50
+Flour tortilla (8 in.)|flour tortilla,tortilla,wrap bread|145|4|49
+Corn tortilla|corn tortilla|52|1.4|24
+Hamburger bun|burger bun,bun|140|5|50
+Dinner roll|dinner roll,bread roll|90|3|30
+Focaccia (piece)|focaccia|250|7|90
+Cornbread (piece)|cornbread|190|4|65
+Crackers (6)|cracker,saltine,ritz|95|1.5|20
+Rice cake|rice cake|35|.7|9
+Popcorn (3 cups)|popcorn|93|3|24
+Movie popcorn (medium)|movie popcorn,movie theater popcorn|650|10|130
+Pretzels (1 oz)|pretzel|108|3|28
+Soft pretzel|soft pretzel,big pretzel|390|10|130
+Ramen, instant (pack)|instant ramen,instant noodle|380|8|85
+Mashed potatoes (cup)|mashed potato|237|4|210
+Roasted potatoes (cup)|roasted potato,roast potato,potato wedge|220|4|160
+Baked potato with butter|baked potato|260|5|190
+Sweet potato fries|sweet potato fries|330|3|120
+Corn on the cob|corn,corn on the cob|90|3.3|100
+Mac and cheese (cup)|mac and cheese,macaroni and cheese,mac cheese|380|15|220
+#Meals
+Chicken Caesar salad|chicken caesar salad,chicken caesar,chicken cesar salad,chicken cesar|600|38|350
+Caesar salad (no chicken)|caesar salad,cesar salad,caesar|400|10|250
+Chicken salad (greens)|chicken salad,grilled chicken salad,salad with chicken|420|38|350
+Cobb salad|cobb salad|650|42|400
+Greek salad|greek salad|300|9|300
+Salmon salad|salmon salad|480|34|350
+Steak salad|steak salad|500|36|380
+Tuna nicoise salad|nicoise,nicoise salad|450|32|400
+Caprese salad|caprese|300|17|200
+Quinoa salad|quinoa salad|350|11|280
+Pasta salad (cup)|pasta salad|350|8|200
+Potato salad (cup)|potato salad|360|5|250
+Coleslaw (½ cup)|coleslaw,slaw|150|1|100
+Grain bowl with chicken|grain bowl,harvest bowl,sweetgreen,cava bowl,cava,chicken grain bowl|680|38|450
+Poke bowl|poke bowl,poke|650|38|450
+Mexican chicken bowl|mexican chicken bowl,chicken burrito bowl,mexican bowl,burrito bowl|740|48|500
+Mexican beef bowl|mexican beef bowl,steak burrito bowl,mexican steak bowl,beef burrito bowl|720|44|500
+Chicken and rice plate|chicken and rice,chicken over rice,chicken with rice|600|45|400
+Halal cart chicken over rice|halal cart,halal guys,halal,lamb over rice|900|48|550
+Salmon with rice and vegetables|salmon and rice,salmon with rice,salmon plate|650|42|420
+Steak and potatoes|steak and potatoes,steak with potatoes,steak frites|850|50|450
+Texas Roadhouse steak dinner|texas roadhouse,steakhouse dinner,steak dinner|1300|75|750
+Beef stew (bowl)|beef stew,stew|380|28|400
+Chili (bowl)|chili,beef chili,chilli|400|28|350
+Chicken stir fry with rice|stir fry,chicken stir fry,stir fry with rice|580|35|430
+Beef stir fry with rice|beef stir fry|650|34|430
+Pot roast with vegetables|pot roast|450|42|400
+Shepherd's pie|shepherds pie,cottage pie|480|24|350
+Chicken pot pie|pot pie,chicken pot pie|620|20|280
+Stuffed cabbage (2)|stuffed cabbage|320|18|300
+Moussaka|moussaka|450|22|300
+Meatballs with sauce (4)|meatballs and sauce,meatballs with sauce,meatball plate|450|28|270
+Protein pasta with meat sauce|protein pasta|620|42|400
+Leftovers plate|leftovers|650|35|450
+#Pasta & pizza
+Spaghetti with meat sauce|spaghetti bolognese,bolognese,pasta with meat sauce,meat sauce|650|32|450
+Spaghetti and meatballs|spaghetti and meatballs,pasta with meatballs|750|36|500
+Fettuccine Alfredo|alfredo,fettuccine alfredo|1000|28|450
+Chicken Alfredo|chicken alfredo|1200|58|550
+Carbonara|carbonara|850|32|400
+Pesto pasta|pesto pasta,pasta pesto|720|20|380
+Vodka pasta|vodka pasta,penne vodka,penne alla vodka,rigatoni vodka|750|20|420
+Pasta with tomato sauce|pasta marinara,pasta with tomato sauce,penne|480|15|400
+Pasta with shrimp|shrimp pasta,shrimp scampi,scampi|750|36|430
+Lasagna (piece)|lasagna,lasagne|450|27|300
+Baked ziti (piece)|baked ziti,ziti|480|24|300
+Ravioli (plate)|ravioli,tortellini|550|22|320
+Gnocchi (plate)|gnocchi|500|12|320
+Chicken parmesan|chicken parm,chicken parmesan,chicken parmigiana|700|52|380
+Eggplant parmesan|eggplant parm,eggplant parmesan|550|22|350
+Risotto|risotto|600|15|350
+Cheese pizza (slice)|cheese pizza,plain slice,margherita,margherita pizza|285|12|107
+Pepperoni pizza (slice)|pepperoni pizza,pepperoni slice|315|13|111
+Chicken pizza (slice)|chicken pizza,buffalo chicken pizza|310|16|125
+Veggie pizza (slice)|veggie pizza,vegetable pizza|270|11|130
+Sicilian or deep dish (slice)|sicilian slice,sicilian pizza,deep dish,grandma slice|420|17|170
+Personal pizza (whole)|whole pizza,personal pizza,neapolitan pizza|850|36|350
+Calzone|calzone,stromboli|850|38|330
+#Sandwiches & burgers
+Turkey sandwich|turkey sandwich,turkey club,turkey sub|450|30|250
+Club sandwich|club sandwich|650|36|300
+Chicken sandwich (grilled)|grilled chicken sandwich,chicken sandwich|480|38|230
+Chicken sandwich (fried)|fried chicken sandwich,crispy chicken sandwich,spicy chicken sandwich|600|32|230
+Chicken wrap|chicken wrap,chicken caesar wrap,wrap|580|35|280
+Tuna sandwich|tuna sandwich,tuna melt,tuna sub|500|28|230
+BLT|blt|480|17|180
+Ham and cheese sandwich|ham and cheese,ham sandwich,ham and cheese sandwich|400|24|180
+Italian sub (6 in.)|italian sub,hero,hoagie|520|24|250
+Grilled cheese|grilled cheese|400|16|120
+PB&J|pbj,pb&j,pb and j,peanut butter and jelly,peanut butter jelly,peanut butter and jelly sandwich|380|13|110
+Philly cheesesteak|cheesesteak,philly cheesesteak,philly|750|42|330
+Meatball sub|meatball sub,meatball sandwich|700|34|330
+Pulled pork sandwich|pulled pork sandwich,bbq sandwich|550|32|250
+Reuben|reuben,pastrami,pastrami sandwich|700|38|290
+Lobster roll|lobster roll|450|24|200
+Falafel sandwich|falafel sandwich,falafel wrap,falafel pita|550|18|280
+Chicken shawarma wrap|shawarma,chicken shawarma,shawarma wrap,doner,doner kabab|600|38|320
+Gyro|gyro,lamb gyro|650|30|330
+Banh mi|banh mi|520|25|270
+Panini|panini|560|28|230
+Restaurant burger|restaurant burger,bacon burger,bacon cheeseburger,pub burger|950|48|350
+Double cheeseburger|double cheeseburger,double burger|800|48|280
+Smash burger|smash burger,smashburger|620|32|200
+Burger and fries|burger and fries,burger with fries,cheeseburger and fries|1050|36|380
+Slider|slider|200|10|75
+#Fast food
+Big Mac|big mac,bigmac|590|25|215
+McDouble|mcdouble|390|22|150
+Quarter Pounder with Cheese|quarter pounder|520|30|200
+McDonald's cheeseburger|mcdonalds cheeseburger,mcdonalds burger|300|15|119
+McChicken|mcchicken|400|14|145
+McNuggets (10)|mcnugget,mcdonalds nugget|410|23|160
+Egg McMuffin|egg mcmuffin,mcmuffin|310|17|137
+Filet-O-Fish|filet o fish,mcdonalds fish|380|16|142
+Whopper|whopper,burger king|670|31|290
+Wendy's Dave's Single|daves single,wendys|590|30|240
+Five Guys cheeseburger|five guys|980|47|303
+Shake Shack ShackBurger|shackburger,shake shack|500|29|200
+In-N-Out Double-Double|double double,in n out|610|34|330
+Chick-fil-A sandwich|chick fil a sandwich,chick fil a,chickfila|420|29|183
+Chick-fil-A Spicy Deluxe|spicy deluxe,chick fil a spicy|540|34|230
+Chick-fil-A nuggets (8)|chick fil a nugget|250|27|113
+Chick-fil-A grilled nuggets (8)|grilled nugget,chick fil a grilled nugget|130|25|95
+Chick-fil-A waffle fries (medium)|waffle fries,chick fil a fries|420|5|125
+Chipotle chicken bowl|chipotle,chipotle bowl,chipotle chicken bowl|740|50|540
+Chipotle steak bowl|chipotle steak,chipotle steak bowl|700|44|540
+Chipotle chicken burrito|chipotle burrito,chipotle chicken burrito|1050|58|600
+Taco Bell crunchy taco|taco bell taco,crunchy taco,taco bell|170|8|78
+Subway turkey (6 in.)|subway,subway turkey|270|20|220
+Popeyes chicken sandwich|popeyes,popeyes sandwich|700|28|220
+Panda Express plate|panda express|1000|40|600
+Milkshake|milkshake,milk shake|600|12|400
+Onion rings|onion ring|400|5|120
+Mozzarella sticks (4)|mozzarella stick|370|16|120
+Fries (small)|small fries|230|3|75
+Fries (large)|large fries|480|6|150
+Truffle or loaded fries|loaded fries,truffle fries,cheese fries,poutine|650|16|280
+#Mexican
+Taco|taco,beef taco,chicken taco,steak taco,al pastor|210|12|110
+Fish taco|fish taco,shrimp taco|230|11|130
+Chicken burrito|chicken burrito|900|48|500
+Carne asada plate|carne asada plate,carne asada with rice|1000|55|600
+Steak burrito|steak burrito,beef burrito,carne asada burrito|950|46|500
+Quesadilla, cheese|quesadilla,cheese quesadilla|500|20|180
+Chicken quesadilla|chicken quesadilla,steak quesadilla|750|44|290
+Enchiladas (2)|enchilada|600|30|350
+Fajitas|fajita,chicken fajita,steak fajita|750|48|450
+Nachos (plate)|nacho|900|30|400
+Tamale|tamale|290|11|140
+Empanada|empanada|300|11|110
+Guacamole (¼ cup)|guacamole|95|1.2|60
+Chips and salsa|chips and salsa,tortilla chips|300|4|120
+Chips and guacamole|chips and guac,chips and guacamole|450|6|160
+Refried beans (½ cup)|refried beans|120|7|120
+Salsa (2 tbsp)|salsa,pico de gallo|10|.5|32
+#Asian
+Chicken teriyaki with rice|chicken teriyaki,teriyaki chicken|700|42|450
+Beef and broccoli, takeout (no rice)|takeout beef and broccoli,chinese beef and broccoli|450|32|350
+Kung pao chicken (no rice)|kung pao,kung pao chicken|520|34|330
+Chicken with broccoli, takeout (no rice)|chicken and broccoli,chicken with broccoli|350|36|350
+Lo mein|lo mein,chow mein|700|25|400
+Pad Thai|pad thai|850|32|400
+Pad see ew|pad see ew,drunken noodles|800|32|420
+Thai curry with rice|thai curry,green curry,red curry,massaman,panang|750|32|500
+Pho|pho,beef pho,chicken pho|480|30|700
+Tonkotsu ramen|tonkotsu,ramen restaurant,ramen shop|900|38|700
+Udon soup|udon|450|16|600
+Soba noodles|soba|380|15|350
+Spring roll (fried)|spring roll,egg roll|190|6|80
+Summer roll|summer roll,rice paper roll|110|5|90
+Dumplings (6)|dumpling,gyoza,potsticker,mantu|330|15|150
+Soup dumplings (6)|soup dumpling,xiao long bao|360|18|170
+Bao bun|bao,pork bun|220|9|90
+Bibimbap|bibimbap|650|28|500
+Bulgogi (no rice)|bulgogi|400|34|200
+Korean BBQ|korean bbq,kbbq|900|60|400
+Korean fried chicken (4 pieces)|korean fried chicken|600|36|250
+Kimchi (½ cup)|kimchi|15|1|75
+Sushi roll, California|california roll|260|8|190
+Sushi roll, spicy tuna|spicy tuna roll,tuna roll,salmon roll|300|16|190
+Sushi roll, tempura|shrimp tempura roll,tempura roll,dragon roll|500|18|260
+Nigiri (2 pieces)|nigiri|110|8|70
+Sashimi (6 pieces)|sashimi|180|32|140
+Katsu with rice|katsu,chicken katsu,pork katsu,katsu curry|900|40|500
+Tempura|tempura|400|14|180
+Miso soup|miso soup,miso|40|3|240
+Seaweed salad|seaweed salad,seaweed|70|1.5|100
+Mapo tofu|mapo tofu|350|20|300
+#Indian & Middle Eastern
+Chicken tikka masala (cup)|tikka masala,chicken tikka masala,butter chicken|400|30|250
+Butter chicken with rice|butter chicken with rice,tikka masala with rice,butter chicken and rice|720|36|480
+Chicken curry (cup)|chicken curry,curry|320|28|250
+Chicken biryani|biryani,chicken biryani,lamb biryani|700|36|450
+Tandoori chicken (2 pieces)|tandoori,tandoori chicken,chicken tikka|300|42|200
+Palak paneer (cup)|palak paneer,saag paneer,paneer|350|16|250
+Chana masala (cup)|chana masala,chickpea curry|280|11|250
+Dal (cup)|dal,daal,lentil curry|230|13|240
+Samosa|samosa|250|5|100
+Roti|roti,chapati|110|3.5|40
+Paratha|paratha|260|5|80
+Dosa|dosa,masala dosa|350|8|200
+Hummus plate with pita|hummus and pita,hummus with pita,hummus plate|450|14|200
+Baba ganoush (¼ cup)|baba ganoush,baba ghanoush|90|2|65
+Tabbouleh (cup)|tabbouleh,tabouli|190|4|180
+Fattoush|fattoush|250|5|250
+Chicken shawarma plate|shawarma plate,chicken shawarma plate|850|50|550
+Mixed grill plate|mixed grill|1000|70|550
+Kibbeh (piece)|kibbeh|170|8|75
+Manakish|manakish,zaatar bread,manaeesh|400|10|140
+Spanakopita (piece)|spanakopita,spinach pie|290|9|120
+Chicken souvlaki plate|souvlaki,chicken souvlaki|750|50|500
+#Soups
+Chicken noodle soup (bowl)|chicken noodle soup,chicken soup|180|13|400
+Tomato soup (bowl)|tomato soup|220|5|400
+Lentil soup (bowl)|lentil soup|270|16|400
+Vegetable soup (bowl)|vegetable soup,minestrone,veggie soup|180|7|400
+Clam chowder (bowl)|clam chowder,chowder|380|14|400
+Broccoli cheddar soup (bowl)|broccoli cheddar soup,broccoli cheddar,panera soup|450|16|400
+French onion soup|french onion soup,onion soup|370|17|400
+Butternut squash soup (bowl)|squash soup,butternut squash soup|220|4|400
+Bone broth (cup)|bone broth,broth|45|9|240
+#Vegetables
+Green salad (no dressing)|green salad,lettuce,greens|25|1.5|100
+Arugula salad|arugula,arugula salad|180|4|120
+Spinach, cooked (cup)|spinach|41|5|180
+Kale (cup)|kale|40|3|120
+Asparagus (6 spears)|asparagus|20|2.2|90
+Green beans (cup)|green bean|44|2.4|125
+Brussels sprouts (cup)|brussels sprout|56|4|156
+Cauliflower (cup)|cauliflower|29|2.3|124
+Mixed vegetables (cup)|mixed vegetable,vegetable,veggie,roasted vegetables,steamed vegetables|90|3|160
+Zucchini (cup)|zucchini,squash|27|2|180
+Eggplant, roasted (cup)|eggplant|90|1|130
+Mushrooms (cup)|mushroom|44|3.4|156
+Peas (½ cup)|pea|67|4.3|80
+Carrots (1 medium)|carrot|25|.6|61
+Cucumber (½)|cucumber|15|.7|100
+Persian cucumber|persian cucumber|12|.5|80
+Tomato|tomato|22|1.1|123
+Cherry tomatoes (cup)|cherry tomato|27|1.3|149
+Bell pepper|bell pepper,pepper|31|1.2|119
+Onion (½)|onion|22|.6|55
+Celery (2 stalks)|celery|13|.6|80
+Beets (½ cup)|beet|37|1.4|85
+Olives (10)|olive|50|.4|40
+Pickle|pickle,torshi|8|.3|65
+#Fruit
+Strawberries (cup)|strawberry|49|1|152
+Blueberries (cup)|blueberry|84|1.1|148
+Raspberries (cup)|raspberry,blackberry|64|1.5|123
+Pineapple (cup)|pineapple|83|.9|165
+Cantaloupe (cup)|cantaloupe,honeydew|54|1.3|160
+Plum|plum|30|.5|66
+Apricot|apricot|17|.5|35
+Grapefruit (½)|grapefruit|52|.9|123
+Fig (fresh)|fig|37|.4|50
+Dried figs (2)|dried fig|42|.6|17
+Dates, small (Deglet Noor)|small date,deglet noor|20|.2|7
+Raisins (small box)|raisin|129|1.3|43
+Dried apricots (5)|dried apricot|84|1.2|35
+Dried mango (1 oz)|dried mango,dried fruit|90|.5|28
+Papaya (cup)|papaya|62|.7|145
+Fruit salad (cup)|fruit salad,fruit cup,mixed fruit,fruit|90|1|165
+Applesauce (½ cup)|applesauce|50|.2|122
+Lychee (10)|lychee|66|.8|100
+Mulberries (cup)|mulberry,toot|60|2|140
+#Nuts & snacks
+Walnuts (handful, 1 oz)|walnut|185|4.3|28
+Peanuts (handful, 1 oz)|peanut|166|6.9|28
+Pecans (handful, 1 oz)|pecan|196|2.6|28
+Hazelnuts (handful, 1 oz)|hazelnut|178|4.2|28
+Macadamias (handful, 1 oz)|macadamia|204|2.2|28
+Sunflower seeds (1 oz)|sunflower seed,tokhmeh,seeds|165|5.5|28
+Pumpkin seeds (1 oz)|pumpkin seed|158|8.6|28
+Trail mix (¼ cup)|trail mix|175|5|38
+Almond butter (tbsp)|almond butter|98|3.4|16
+Nutella (tbsp)|nutella|100|1|19
+Tahini (tbsp)|tahini,ardeh|89|2.6|15
+Chia seeds (tbsp)|chia,chia seed|58|2|12
+Flax seeds (tbsp)|flax,flaxseed|37|1.3|7
+Quest bar|quest bar,quest|190|21|60
+Clif bar|clif bar|250|10|68
+Kind bar|kind bar|180|5|40
+RXBAR|rxbar,rx bar|210|12|52
+Protein chips (bag)|protein chips,quest chips|140|19|32
+Protein cookie|protein cookie|240|15|60
+Potato chips (big handful, 1 oz)|potato chip,lays,doritos,cheetos|155|2|28
+Cheese puffs or crackers (1 oz)|goldfish,cheez it|140|3|28
+Hard pretzel sticks (1 oz)|pretzel stick|108|3|28
+Fruit snacks (pouch)|fruit snacks,gummies,gummy bears|80|1|25
+Candy (small handful)|candy,haribo,skittles,m&m,m&ms|160|1|40
+#Sweets
+Ice cream (scoop)|scoop of ice cream,ice cream scoop,scoop ice cream,coffee ice cream,gelato|170|3|75
+Ice cream cone|ice cream cone|280|5|130
+Ice cream bar|ice cream bar,popsicle bar|260|3|85
+Ice cream sandwich|ice cream sandwich|240|4|80
+Frozen yogurt (cup)|frozen yogurt,froyo|220|6|175
+Popsicle|popsicle,sorbet|80|0|80
+Dark chocolate (1 oz)|dark chocolate|170|2.2|28
+Chocolate bar (1.5 oz)|chocolate bar,hershey,snickers,kit kat,twix|230|3.5|43
+Reese's cups (2)|reeses,peanut butter cup|210|5|42
+Chocolate chip cookie (medium)|chocolate chip cookie,oreo|110|1.2|22
+Peanut butter cookie|peanut butter cookie|130|2.5|28
+Bakery cookie (giant)|bakery cookie,giant cookie,levain cookie,crumbl|450|6|110
+Brownie|brownie,blondie|240|3|60
+Cake (slice)|cake,birthday cake,chocolate cake,carrot cake|400|5|110
+Cupcake|cupcake|300|3|80
+Cheesecake (slice)|cheesecake|400|7|125
+Tiramisu|tiramisu|400|7|140
+Apple pie (slice)|pie,apple pie,pumpkin pie|350|3.5|130
+Creme brulee|creme brulee,flan|330|6|140
+Rice pudding (½ cup)|rice pudding,pudding|180|4|140
+Churro|churro|180|2|50
+Macaron|macaron|80|1.2|17
+Crepe with Nutella|crepe,nutella crepe|400|8|150
+Honey (tbsp)|honey|64|.1|21
+Jam (tbsp)|jam,jelly|56|.1|20
+Maple syrup (2 tbsp)|maple syrup,syrup|105|0|40
+Sugar (tsp)|sugar|16|0|4
+#Drinks
+Water|water,sparkling water,seltzer,la croix|0|0|
+Tea|tea,chai,green tea,black tea|2|0|240
+Chai latte|chai latte,masala chai|220|7|450
+Coffee with milk|coffee with milk,iced coffee|30|1.5|300
+Coffee with milk and sugar|coffee with milk and sugar,coffee with sugar and milk,regular coffee|60|1.5|300
+Coffee with cream|coffee with cream,coffee and cream|60|.5|260
+Cold brew|cold brew|5|0|470
+Espresso macchiato|macchiato,cortado|60|3.5|100
+Flat white|flat white|140|8|300
+Iced latte|iced latte|130|8|470
+Oat milk latte|oat milk latte,oat latte,oat milk cappuccino|190|4|450
+Mocha|mocha,cafe mocha|350|13|470
+Caramel Frappuccino|frappuccino|380|4|470
+Matcha latte|matcha,matcha latte|220|9|470
+Hot chocolate|hot chocolate,hot cocoa|300|10|350
+Apple juice (cup)|apple juice,cranberry juice|115|.3|248
+Pomegranate juice (cup)|pomegranate juice|134|.4|249
+Green juice (bottle)|green juice,vegetable juice|130|4|450
+Lemonade (cup)|lemonade,sharbat|110|.2|250
+Coconut water (cup)|coconut water|45|.5|240
+Sports drink (20 oz)|gatorade,sports drink,powerade|140|0|591
+Diet soda|diet soda,diet coke,coke zero,zero sugar soda|0|0|355
+Energy drink (sugar free)|energy drink,celsius,sugar free red bull,monster zero|10|0|355
+Red Bull|red bull|110|0|250
+Kombucha (bottle)|kombucha|60|0|470
+Iced tea, sweet|iced tea,sweet tea,snapple|120|0|400
+Boba milk tea|boba,bubble tea,milk tea|380|3|500
+Light beer|light beer|105|.9|355
+IPA|ipa,craft beer|200|2.5|355
+Cocktail|cocktail,margarita,mojito,old fashioned|200|.2|200
+Spirits (shot)|shot,vodka,whiskey,tequila,gin,rum|97|0|44
+Champagne (glass)|champagne,prosecco|95|.2|125
+#Sauces & extras
+Olive oil (tbsp)|olive oil,oil,cooking oil|119|0|14
+Mayonnaise (tbsp)|mayo,mayonnaise,aioli|94|.1|14
+Ketchup (tbsp)|ketchup|17|.2|17
+Mustard (tsp)|mustard|3|.2|5
+Ranch dressing (2 tbsp)|ranch|130|.4|30
+Salad dressing (2 tbsp)|dressing,vinaigrette,salad dressing|120|.2|30
+BBQ sauce (2 tbsp)|bbq sauce|58|.3|34
+Soy sauce (tbsp)|soy sauce|9|1.3|16
+Tomato sauce (½ cup)|tomato sauce,marinara|65|2|125
+Pesto (2 tbsp)|pesto|160|3|30
+Gravy (¼ cup)|gravy|30|1|60
+Hot sauce|hot sauce,sriracha|5|0|5
+Casein scoop|casein|120|24|33
+Collagen scoop|collagen|40|10|11
+Mass gainer (serving)|mass gainer,weight gainer|1250|50|334`;
+const FCATS=[];FOOD_DB.trim().split('\n').forEach(l=>{if(l[0]==='#'){FCATS.push({n:l.slice(1),f:[]});return}const [n,a,kcal,p,g]=l.split('|');const f={id:'d'+FOODS.length,n,a:a.split(','),kcal:+kcal,p:+p,g:+g||null};FOODS.push(f);FCATS[FCATS.length-1].f.push(f)});
+const SIZES=[['Bite',100,3],['Snack',200,7],['Light meal',400,20],['Meal',650,35],['Big meal',950,50],['Feast',1400,70]];
 const QUICK={
  shake:{t:'Shake / smoothie',v:[['nowhey','No whey'],['whey','With whey']],dv:()=>new Date().getHours()<12?'nowhey':'whey',dq:()=>new Date().getHours()<12?(+S.settings.amPB||0):0,o:[0,1,2],lab:q=>q?q+' tbsp PB':'No PB',custom:(q,v)=>{const w=v!=='nowhey';const k0=+S.settings.shakeKcal||415,p0=+S.settings.shakeProtein||35;return {n:(w?'Protein shake':'Smoothie, no whey')+(q?` + ${q} tbsp PB`:''),kcal:(w?k0:k0-120)+95*q,p:(w?p0:p0-24)+3.5*q,q:1,tag:'shake'}},note:'Milk, banana and berries. A scoop of whey adds about 120 kcal and 24 g protein. Logging either one checks off creatine.'},
  eggs:{t:'Boiled eggs',v:[['egg','Boiled eggs']],o:[1,2,3,4,5,6],def:4,lab:q=>q,note:'Large egg: 72 kcal and 6.3 g protein each. 4 eggs = 288 kcal and 25 g protein.'},
@@ -659,11 +1244,13 @@ const QUICK={
 };
 const QCHIPS=[['eggs','Boiled eggs','s'],['cappuccino','Cappuccino','f'],['bagelcc','Bagel + cream cheese','f'],['bowl','Teriyaki bowl','b'],['flank','Flank steak','s'],['kotlet','Kotlet','s'],['nuts','Nuts','s'],['dates','Dates','s'],['fruit','Fruit','s'],['sweets','Cookies & sweets','s'],['bb','Beef & broccoli','s'],['avo','Avocado','s'],['yogurt','Yogurt bowl','s']];
 let chipsAll=false,mealOpen={};const MEALS=['Morning','Midday','Evening','Late night'];function mealOf(t){const h=new Date(t||Date.now()).getHours();return h<4?3:h<11?0:h<16?1:h<21?2:3}
-function quickChips(){const now=new Date(),hr=now.getHours()+now.getMinutes()/60,cut=Date.now()-30*DAY,sc={};
-  Object.values(S.weights).forEach(o=>((o&&o.food)||[]).forEach(f=>{if(!f.k||!(f.at>cut))return;const t=new Date(f.at);let dh=Math.abs(t.getHours()+t.getMinutes()/60-hr);dh=Math.min(dh,24-dh);if(dh<=2.5)sc[f.k]=(sc[f.k]||0)+1}));
-  const L=QCHIPS.map((c,i)=>({c,i,s:sc[c[0]]||0})).sort((a,b)=>b.s-a.s||a.i-b.i);const shown=chipsAll?L:L.slice(0,7);
-  return shown.map(({c,s})=>{const st=s>=2?' style="border-color:color-mix(in srgb,var(--yellow) 60%,var(--line))"':'';
-    return c[2]==='s'?`<button class="chip" data-act="qsheet" data-k="${c[0]}"${st}>${c[1]}</button>`:c[2]==='b'?`<button class="chip" data-act="bowl"${st}>${c[1]}</button>`:`<button class="chip" data-act="qfood" data-id="${c[0]}"${st}>${c[1]}</button>`}).join('')+(L.length>7?`<button class="chip" data-act="chips-more" style="color:var(--muted)">${chipsAll?'Less':`+${L.length-7} more`}</button>`:'')}
+/* chips are ranked by what this user really eats around this time of day, including their own foods */
+function quickChips(all){const now=new Date(),hr=now.getHours()+now.getMinutes()/60,cut=Date.now()-45*DAY,sc={},near={},many={},known=new Set(QCHIPS.map(c=>c[0]));
+  Object.values(S.weights).forEach(o=>{const day={},nr={};((o&&o.food)||[]).forEach(f=>{if(!(f.at>cut)||f.tag==='shake')return;const key=known.has(f.k)?f.k:quickKey(f.n)||(f.tag==='bowl'?'bowl':'n:'+f.n);const t=new Date(f.at);let dh=Math.abs(t.getHours()+t.getMinutes()/60-hr);dh=Math.min(dh,24-dh);day[key]=(day[key]||0)+(+f.q||1);if(dh<=2.5)nr[key]=1});
+    Object.keys(day).forEach(x=>{sc[x]=(sc[x]||0)+.25+(nr[x]||0);if(nr[x])near[x]=(near[x]||0)+1;if(day[x]>=2)many[x]=(many[x]||0)+1;else many[x]=(many[x]||0)-1})});
+  const L=QCHIPS.concat(Object.keys(sc).filter(x=>x.startsWith('n:')).map(x=>[x,bare(x.slice(2)),many[x]>0?'m':'n'])).map((c,i)=>({c,i,s:sc[c[0]]||0})).sort((a,b)=>b.s-a.s||a.i-b.i).slice(0,30);const shown=all||chipsAll?L:L.slice(0,7);
+  return shown.map(({c})=>{const st=near[c[0]]>=2?' style="border-color:color-mix(in srgb,var(--yellow) 60%,var(--line))"':'';const n=esc(c[0].slice(2)),lab=esc(c[1].length>26?c[1].slice(0,25)+'…':c[1]);
+    return c[2]==='s'?`<button class="chip" data-act="qsheet" data-k="${c[0]}"${st}>${c[1]}</button>`:c[2]==='b'?`<button class="chip" data-act="bowl"${st}>${c[1]}</button>`:c[2]==='f'?`<button class="chip" data-act="qfood" data-id="${c[0]}"${st}>${c[1]}</button>`:`<button class="chip" data-act="${c[2]==='m'?'many':'qfood'}" data-n="${n}"${st}>${lab}</button>`}).join('')+(!all&&L.length>7?`<button class="chip" data-act="chips-more" style="color:var(--muted)">${chipsAll?'Less':`+${L.length-7} more`}</button>`:'')}
 let qsel={};
 function qEntry(k,v,q){const Q=QUICK[k];if(Q.custom)return Object.assign(Q.custom(q,v),{k});const f=FOODS.find(x=>x.id===v);const m=Q.scale?Q.scale(q):q;
   if(Q.unit)return {n:`${f.n.replace(/\s*\(.*\)$/,'')} (${Q.lab(q)}${Q.unit==='handful'?(q===1?' handful':' handfuls'):Q.unit==='bag'?' bag':''})`,kcal:f.kcal*m,p:f.p*m,q:1,k};
@@ -676,25 +1263,72 @@ function qSheet(k){const Q=QUICK[k];const last=(S.settings.lastQty||{})[k]||{};c
 const NUMW={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,half:.5,couple:2};
 function bowlNut(pn,bn){const P=BOWL_P.find(x=>x[0]===pn)||BOWL_P[0],B=BOWL_B.find(x=>x[0]===bn)||BOWL_B[0];return {n:`${P[0]} bowl · ${B[0].toLowerCase()}`,kcal:P[1]+B[1],p:P[2]+B[2],tag:'bowl'}}
 function shakeFood(v,pb){const Q=QUICK.shake;return Object.assign(Q.custom(pb!=null?pb:Q.dq(),v||Q.dv()),{k:'shake'})}
-function allFoods(){return FOODS.concat((S.settings.myFoods||[]).map(f=>Object.assign({a:[f.n.toLowerCase()]},f)))}
+function allFoods(){return (S.settings.myFoods||[]).map(f=>Object.assign({a:[f.n.toLowerCase()]},f)).concat(FOODS)}
+/* ---- food matching: compares words, so "chicken caesar" never turns into plain chicken without saying so ---- */
+const F_STOP=new Set('and with of the a an some my i had ate in on at from for w'.split(' '));
+const F_WEAK=new Set('grilled baked roasted homemade fresh plain small large big medium regular little mini cooked steamed whole organic piece plate bowl cup glass slice scoop handful bag can bottle serving portion skewer tbsp tablespoon tsp teaspoon order'.split(' '));
+const NWORD='a|an|one|two|three|four|five|six|seven|eight|nine|ten|half|couple';
+const FRAC={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3};
+function fstem(w){if(w.length<4||/ss$|us$|is$/.test(w))return w;if(/ies$/.test(w)&&w.length>4)return w.slice(0,-3)+'y';if(/(ch|sh|x|ss|to)es$/.test(w))return w.slice(0,-2);return w.replace(/s$/,'')}
+const ftokMemo=new Map();
+function ftok(s){let t=ftokMemo.get(s);if(t)return t;t=s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’.]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').replace(/\bk[aeo]+b[aeo]+bs?\b/g,'kabab').trim().split(' ').map(fstem).filter(w=>w&&!F_STOP.has(w));if(ftokMemo.size>6000)ftokMemo.clear();ftokMemo.set(s,t);return t}
+function editDist(a,b,max){if(Math.abs(a.length-b.length)>max)return 9;let p=Array.from({length:b.length+1},(_,i)=>i),pp=null;for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(pp&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],pp[j-2]+1)}pp=p;p=c}return p[b.length]}
+let fvocab=null;
+function wordSim(q,a,live){if(q===a)return 1;if(live&&a.startsWith(q))return .8;if(q.length>=4&&a.startsWith(q))return .75;
+  if(q.length<5||q[0]!==a[0]||fvocab.has(q))return 0;const mx=q.length>=8?2:1;return editDist(q,a,mx)<=mx?.88:0}
+function foodScore(T,f,live){let best=null;const wq=T.map((w,i)=>F_WEAK.has(w)?.05:i===T.length-1?1.6:1),tq=wq.reduce((a,b)=>a+b,0);
+  f.a.forEach(al=>{const A=ftok(al);if(!A.length)return;let sq=0,sa=0,ta=0;const used={};A.forEach(a=>{const w=F_WEAK.has(a)?.05:1;ta+=w;let bi=-1,bs=0;T.forEach((q,i)=>{if(used[i])return;const s=wordSim(q,a,live&&i===T.length-1);if(s>bs){bs=s;bi=i}});if(bi>=0){used[bi]=1;sa+=w*bs;sq+=wq[bi]*bs}});
+    if(!sa)return;const cov=sq/tq,spec=sa/ta,s=cov*.65+spec*.35;if(!best||s>best.s)best={s,cov,spec,f,A}});
+  return best}
+/* ranked matches for some text; foods the user saved come first when equally good */
+function findFoods(text,live){const T=ftok(text);if(!T.length)return [];const all=allFoods();if(!fvocab)fvocab=new Set(FOODS.flatMap(f=>f.a.flatMap(ftok)));
+  const out=[];all.forEach(f=>{const m=foodScore(T,f,live);if(m){if(!f.id)m.s+=.12;out.push(m)}});return out.sort((a,b)=>b.s-a.s||a.f.n.length-b.f.n.length)}
+/* pull amounts out of the text: "2", "1/2", "a couple of", "8 oz", "x3", "900 cal 40 protein" */
+function parseAmt(seg){
+  let s=' '+seg.trim().toLowerCase().replace(/[½¼¾⅓⅔]/g,c=>' '+FRAC[c].toFixed(3)+' ').replace(/\s+/g,' ')+' ';const r={q:1,num:false,grams:null,wlab:'',kc:null,pr:null,unit:'',size:null};let m;
+  if((m=s.match(/\s(\d+(?:\.\d+)?)\s*(?:k?cals?|calories|kilocalories)\b/))){r.kc=+m[1];s=s.replace(m[0],' ');if((m=s.match(/\s(\d+(?:\.\d+)?)\s*(?:g|grams?)?\s*(?:of\s+)?(?:protein|prot|p)\b/))||(m=s.match(/\sprotein\s*(\d+(?:\.\d+)?)\s*(?:g|grams?)?\b/))){r.pr=+m[1];s=s.replace(m[0],' ')}}
+  if((m=s.match(/(\d+(?:\.\d+)?|\d+\/\d+|half a|a)\s*(lbs?|pounds?|oz|ounces?|grams?|g|kg|kilos?)\b/))){const v=m[1]==='a'?1:m[1]==='half a'?.5:m[1].includes('/')?m[1].split('/')[0]/m[1].split('/')[1]:+m[1],u=m[2];const lb=u[0]==='l'||u[0]==='p',oz=u[0]==='o',kg=u[0]==='k';if(v>0&&isFinite(v)){r.grams=v*(lb?453.6:oz?28.35:kg?1000:1);r.wlab=`${+v.toFixed(2)} ${lb?'lb':oz?'oz':kg?'kg':'g'}`;s=s.slice(0,m.index)+' '+s.slice(m.index+m[0].length)}}
+  s=s.replace(/\s+/g,' ').trim().replace(/^(?:for (?:breakfast|lunch|dinner|snack) )?(?:i |we )?(?:just )?(?:had |ate |have |drank )?/,'').replace(/\s*\b(?:for|at) (?:breakfast|lunch|dinner|a snack|snack)$/,'');
+  if((m=s.match(/^(\d+)\s+(?:and\s+)?(0\.\d+|\d+\/\d+)(?=\s)/))||(m=s.match(/^()(\d+\/\d+)(?=\s)/))){const f=m[2].includes('/')?m[2].split('/')[0]/m[2].split('/')[1]:+m[2];const v=(+m[1]||0)+f;if(isFinite(v)&&v>0){r.q=v;r.num=true}s=s.slice(m[0].length)}
+  else if((m=s.match(/^(\d+(?:\.\d+)?)(?![\d%])\s*(?:x\s+|×\s*)?/))){r.q=+m[1]||1;r.num=true;s=s.slice(m[0].length)}
+  else if((m=s.match(new RegExp(`^(?:a )?(${NWORD})(?: (?:and )?a half)?(?: an?| dozen)?(?: of)? `)))){r.q=NUMW[m[1]]+(/a half/.test(m[0])&&m[1]!=='half'?.5:0);if(/dozen/.test(m[0]))r.q*=12;r.num=!/^an?$/.test(m[1]);s=s.slice(m[0].length)}
+  if((m=s.match(/\s*(?:x|×)\s*(\d+(?:\.\d+)?)$/))){r.q=+m[1]||1;r.num=true;s=s.slice(0,m.index)}
+  if((m=s.match(/^(cups?|tbsps?|tablespoons?|tsps?|teaspoons?)\b/)))r.unit=m[1][0]==='c'?'cup':/^(tb|ta)/.test(m[1])?'tbsp':'tsp';
+  if((m=s.match(/\b(small|mini|little|large|big)\b/)))r.size=m[1];
+  r.q=Math.round(r.q*1000)/1000;r.t=s.replace(/^of\s+/,'').trim();return r}
+const bare=n=>n.replace(/\s*\([^)]*\)$/,'');
+/* food × amount → log entry */
+function portion(f,r,A){
+  if(r.grams&&f.g){const m=r.grams/f.g;return {n:`${bare(f.n)} (${r.wlab})`,kcal:f.kcal*m,p:f.p*m,q:1}}
+  let q=r.q,n=f.n;const lab=(f.n.match(/\(([^)]*)\)$/)||[])[1]||'';
+  if(r.unit){const lm=lab.match(/^(½|¼|\d+)?\s*(cup|tbsp|tsp)/);const ML={cup:240,tbsp:15,tsp:5};if(lm)q=r.q*ML[r.unit]/((lm[1]?FRAC[lm[1]]||+lm[1]:1)*ML[lm[2]]);else if(f.g&&r.unit!=='cup')q=r.q*ML[r.unit]/f.g;
+    if(q!==r.q||!lm)return {n:`${bare(f.n)} (${+r.q.toFixed(2)} ${r.unit})`,kcal:f.kcal*q,p:f.p*q,q:1}}
+  const cm=lab.match(/^(\d+)(?: pieces| slices)?$/);if(cm&&r.num&&!/order|serving|portion|plate/.test(r.t))return {n:`${bare(f.n)} (${+r.q.toFixed(2)})`,kcal:f.kcal*q/cm[1],p:f.p*q/cm[1],q:1};
+  let m=1;if(r.size&&f.id&&!(A||[]).includes(r.size)&&!f.n.toLowerCase().includes(r.size)){m=/large|big/.test(r.size)?1.35:.75;n=`${bare(f.n)} (${r.size})`}
+  return {n,kcal:f.kcal*q*m,p:f.p*q*m,q,k:quickKey(f.n)}}
+/* which quick button a food belongs to, by its list name, so typed and tapped entries count as the same thing */
+let qkeys=null;function quickKey(n){if(!qkeys){qkeys={};QCHIPS.forEach(([k,,t])=>{const ids=t==='s'?QUICK[k].v.map(v=>v[0]):[k];ids.forEach(id=>{const f=FOODS.find(x=>x.id===id);if(f)qkeys[f.n]=k})})}return qkeys[n]||null}
+const BOWL_WORDS=new Set('teriyaki mealpal meal pal chicken thigh breast grass fed steak beef filet mignon salmon ora king hidden fjord combo broccoli charred pork rib organic tofu rice salad half bowl'.split(' '));
 function parseSeg(seg){
-  let s=seg.trim().toLowerCase().replace(/\s+/g,' ');if(!s)return null;let q=1,m;
-  let grams=null,wlab='';{const wm=s.match(/(\d+(?:\.\d+)?)\s*(lbs?|pounds?|oz|ounces?|grams?|g)\b/);if(wm){const v=+wm[1],u=wm[2];const lb=u[0]==='l'||u[0]==='p',oz=u[0]==='o';grams=v*(lb?453.6:oz?28.35:1);wlab=`${v} ${lb?'lb':oz?'oz':'g'}`;s=(s.slice(0,wm.index)+' '+s.slice(wm.index+wm[0].length)).replace(/\s+/g,' ').trim()}}
-  if((m=s.match(/^(\d+(?:\.\d+)?)\s*(?:x\s+|×\s*)?/))&&m[0]){q=+m[1];s=s.slice(m[0].length)}
-  else{const w=s.split(' ')[0];if(NUMW[w]!=null){q=NUMW[w];s=s.slice(w.length).trim()}}
-  if((m=s.match(/\s*(?:x|×)\s*(\d+(?:\.\d+)?)$/))){q=+m[1];s=s.slice(0,m.index)}
-  s=s.replace(/^(of|cups?|scoops?|slices?|glass(es)?)\s+/,'');
-  if(/teriyaki|bowl|mealpal|meal pal|with rice|with salad/.test(s)&&!/yogh?urt|acai|oat|cereal|poke/.test(s)){
+  const raw=seg.trim();if(!raw)return null;const r=parseAmt(raw),s=r.t,T=ftok(s),q=r.q;
+  if(r.kc!=null){const m=s&&findFoods(s)[0];const nm=(s||'Quick entry').slice(0,40);return {n:nm[0].toUpperCase()+nm.slice(1),kcal:r.kc*q,p:(r.pr!=null?r.pr:m&&m.cov>=.85&&m.spec>=.9&&m.f.kcal?m.f.p/m.f.kcal*r.kc:0)*q,q,sure:true,own:!!s}}
+  if(!T.length)return {n:raw,rest:raw,unknown:true};
+  const mine=(S.settings.myFoods||[]).find(f=>ftok(f.n).join(' ')===T.join(' '));if(mine)return Object.assign(portion(mine,r),{sure:true,rest:s});
+  if(T.some(w=>/^(teriyaki|bowl|mealpal)$/.test(w))&&T.length>1&&T.every(w=>BOWL_WORDS.has(w))){
     const has=k=>s.includes(k);let pn='Chicken Breast';
     if(has('filet')&&has('broccoli'))pn='Filet Mignon & Broccoli';else if(has('chicken')&&has('broccoli'))pn='Chicken & Broccoli';else if(has('thigh'))pn='Chicken Thigh';else if(has('filet')||has('mignon'))pn='Filet Mignon';else if(has('steak')||has('beef'))pn='Grass Fed Steak';else if(has('fjord'))pn='Hidden Fjord Salmon';else if(has('salmon'))pn='Ōra King Salmon';else if(has('combo'))pn='Combo';else if(has('rib'))pn='Charred Pork Ribs';else if(has('tofu'))pn='Organic Tofu';
-    const bn=has('half')?'Half & half':has('salad')?'Salad':'Rice';const b=bowlNut(pn,bn);return Object.assign(b,{q:q||1,kcal:b.kcal*q,p:b.p*q})}
-  if(/\bshakes?\b|smoothie/.test(s)){const nw=/no whey|without whey|without protein|no protein/.test(s)||(/smoothie/.test(s)&&!/whey|protein/.test(s));const pm=s.match(/(\d)\s*(?:tbsp|spoons?)?\s*(?:of\s+)?(?:pb|peanut)/);const f=shakeFood(nw?'nowhey':/whey|protein/.test(s)?'whey':null,pm?+pm[1]:/\bpb\b|peanut/.test(s)?1:null);return Object.assign(f,{q,kcal:f.kcal*q,p:f.p*q})}
-  let best=null,bl=0;allFoods().forEach(f=>f.a.forEach(al=>{const re=new RegExp('(^|[^a-z])'+al.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(e?s)?($|[^a-z])');if(re.test(s)&&al.length>bl){best=f;bl=al.length}}));
-  if(!best)return {n:seg.trim(),unknown:true};
-  if(grams&&best.g){const f=grams/best.g;return {n:best.n.replace(/\s*\(.*\)$/,'')+` (${wlab})`,kcal:best.kcal*f,p:best.p*f,q:1}}
-  return {n:best.n,kcal:best.kcal*q,p:best.p*q,q};
-}
-function parseFood(t){return t.split(/[,;\n+]/).map(parseSeg).filter(Boolean)}
+    const bn=has('half')?'Half & half':has('salad')?'Salad':'Rice';const b=bowlNut(pn,bn);return Object.assign(b,{q,kcal:b.kcal*q,p:b.p*q,k:'bowl',sure:true,rest:s})}
+  if(/\bshakes?\b|smoothie/.test(s)&&!/shack|premier|fairlife|muscle|core power|bottle|fruit|green|ready|bowl/.test(s)){const nw=/no whey|without whey|without protein|no protein/.test(s)||(/smoothie/.test(s)&&!/whey|protein/.test(s));const pm=s.match(/(\d)\s*(?:tbsp|spoons?)?\s*(?:of\s+)?(?:pb|peanut)/);const f=shakeFood(nw?'nowhey':/whey|protein/.test(s)?'whey':null,pm?+pm[1]:/\bpb\b|peanut/.test(s)?1:null);return Object.assign(f,{q,kcal:f.kcal*q,p:f.p*q,sure:true,rest:s})}
+  const m=findFoods(s)[0];if(!m)return {n:raw,rest:s,unknown:true};
+  const sure=m.cov>=.85&&m.spec>=.9&&!(r.grams&&!m.f.g),ok=sure||(m.spec>=.75&&m.cov>=.5)||(m.cov>=.75&&m.spec>=.45);
+  return ok?Object.assign(portion(m.f,r,m.A),{sure,rest:s}):{n:raw,rest:s,unknown:true}}
+/* "two eggs and beef and broccoli": keep the longest stretch that is a known food, split at the other "and"s */
+function parseFood(t){const out=[];
+  t.replace(/([,;+])\s*(\d+\s*(?:g|grams?)?\s*(?:of\s+)?protein\s*(?:[,;]|$))/gi,' $2').split(/[,;\n+]|\.\s+|\.$/).forEach(seg=>{
+    const P=seg.trim().replace(/^and\s+/i,'').split(/\s+(and|with|w\/|&|plus)\s+/i);const n=(P.length+1)/2,join=(i,j)=>P.slice(i*2,j*2-1).join(' ');
+    for(let i=0;i<n;){let j=n,e=null;for(;j>i;j--){if(j-i>1&&P.slice(i*2+1,j*2-1).some((x,ix)=>ix%2&&/^[\d½¼¾]/.test(x)))continue;e=parseSeg(join(i,j));if(j-i===1||(e&&e.sure))break}
+      if(e)out.push(e);i=Math.max(j,i+1)}});
+  return out}
 function dayTot(o){if(!o)return {kcal:0,p:0};if(Array.isArray(o.food))return {kcal:o.food.reduce((a,f)=>a+(+f.kcal||0),0),p:o.food.reduce((a,f)=>a+(+f.p||0),0)+(+o.pextra||0)};return {kcal:+o.kcal||0,p:+o.protein||0}}
 function modDay(k,fn){
   const o=JSON.parse(JSON.stringify(S.weights[k]||{}));
@@ -702,12 +1336,13 @@ function modDay(k,fn){
   fn(o);const t=dayTot(o);o.protein=Math.round(t.p)||null;o.kcal=Math.round(t.kcal)||null;if(!o.shake)o.shake=null;S.weights[k]=null;patchDay(k,o);
 }
 function addFoods(list){
-  const k=fk();const before=dayTot(S.weights[k]).p;let msgCr=false;
+  const k=fk(),ids=[];const before=dayTot(S.weights[k]).p;let msgCr=false;
   modDay(k,o=>{list.forEach(e=>{if(e.unknown)return;if(e.tag==='shake'){o.shake=(+o.shake||0)+(e.q||1);if(S.settings.creatineInShake!==false&&!o.creatine){o.creatine=true;msgCr=true}}
-    o.food.push({id:uid(),n:e.n,kcal:Math.round(e.kcal),p:Math.round(e.p*10)/10,q:e.q||1,at:Date.now(),tag:e.tag||null,k:e.k||null})})});
+    const id=uid();ids.push(id);o.food.push({id,n:e.n,kcal:Math.round(e.kcal),p:Math.round(e.p*10)/10,q:e.q||1,at:Date.now(),tag:e.tag||null,k:e.k||null})})});
   const ok=list.filter(e=>!e.unknown);const kc=ok.reduce((a,e)=>a+e.kcal,0),pr=ok.reduce((a,e)=>a+e.p,0);
   render();toast(`${k!==fdayAuto()?fdayLabel(k)+' · ':''}${ok.length===1?ok[0].n:ok.length+' items'} · ${Math.round(kc)} kcal · ${Math.round(pr)} g protein${msgCr?' · creatine ✓':''}`);
   const after=dayTot(S.weights[k]).p;if(before<S.settings.protein&&after>=S.settings.protein)setTimeout(()=>{confetti(60);toast('Protein target hit')},1200);
+  return ids;
 }
 function recentFoods(n){const seen={},out=[];Object.keys(S.weights).sort().reverse().forEach(k=>{const f=S.weights[k]&&S.weights[k].food;if(!f)return;f.slice().reverse().forEach(x=>{if(x.tag==='shake'||seen[x.n])return;seen[x.n]=1;const q=+x.q||1;out.push({n:x.n,kcal:x.kcal/q,p:x.p/q,tag:x.tag,k:x.k})})});return out.slice(0,n)}
 function energy(d){
@@ -774,13 +1409,13 @@ function vToday(){
   // fuel
   const fkey=fk(),fd=d.weights[fkey]||{},fpast=fkey!==fdayAuto();const E=energy(d),tt=dayTot(fd),pt=+st.protein||170,PC=2*Math.PI*26,kp=Math.min(1,tt.kcal/E.target),pp=Math.min(1,tt.p/pt),foods=fd.food||[];
   const ring=(pct,c,lab)=>`<div class="mini-ring" style="width:58px;height:58px"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" style="fill:none;stroke:var(--surface2);stroke-width:7"/><circle class="ring-prog" cx="32" cy="32" r="26" style="fill:none;stroke:${c};stroke-width:7;stroke-linecap:round;stroke-dasharray:${PC.toFixed(1)};stroke-dashoffset:${(PC*(1-pct)).toFixed(1)}"/></svg><span style="font-size:14px">${lab}</span></div>`;
-  const rec=recentFoods(8).filter(r=>!r.k&&r.tag!=='bowl'&&r.tag!=='shake').slice(0,2);
-  h+=`<div class="card"><div class="row between"><div class="row" style="gap:4px;align-items:center"><button class="iconbtn" data-act="fday" data-d="-1" aria-label="Previous day" style="width:30px;height:30px">‹</button><h3 style="white-space:nowrap">${fpast?esc(fdayLabel(fkey)):'Fuel today'}</h3>${fpast?`<button class="iconbtn" data-act="fday" data-d="1" aria-label="Next day" style="width:30px;height:30px">›</button>`:''}</div><button class="chip" data-act="food-add">+ Add${fpast?' to '+esc(fdayLabel(fkey).toLowerCase()):' food'}</button></div>${fpast?`<div class="row between" style="gap:8px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--yellow) 12%,var(--surface2));font-size:12.5px"><span>Logging to <b>${esc(fdayLabel(fkey))}</b></span><button class="chip" data-act="fday" data-d="0">Back to today</button></div>`:''}
+  h+=`<div class="card"><div class="row between"><div class="row" style="gap:4px;align-items:center"><button class="iconbtn" data-act="fday" data-d="-1" aria-label="Previous day" style="width:30px;height:30px">‹</button><h3 style="white-space:nowrap">${fpast?esc(fdayLabel(fkey)):'Fuel today'}</h3>${fpast?`<button class="iconbtn" data-act="fday" data-d="1" aria-label="Next day" style="width:30px;height:30px">›</button>`:''}</div></div>${fpast?`<div class="row between" style="gap:8px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--yellow) 12%,var(--surface2));font-size:12.5px"><span>Logging to <b>${esc(fdayLabel(fkey))}</b></span><button class="chip" data-act="fday" data-d="0">Back to today</button></div>`:''}
     <div class="fuel"><div class="fring">${ring(kp,'var(--yellow)',Math.round(kp*100)+'%')}<div style="min-width:0"><div class="eyebrow">Calories</div><div><span class="num" style="font-size:23px;font-weight:800">${f0(tt.kcal)}</span><span class="muted" style="font-size:12px"> / ${f0(E.target)}</span></div></div></div>
     <div class="fring">${ring(pp,'var(--green)',Math.round(pp*100)+'%')}<div style="min-width:0"><div class="eyebrow">Protein</div><div><span class="num" style="font-size:23px;font-weight:800">${Math.round(tt.p)}</span><span class="muted" style="font-size:12px"> / ${pt} g</span></div></div></div></div>
-    <div class="qchips">${quickChips()}${rec.map(r=>`<button class="chip" data-act="qfood" data-n="${esc(r.n)}">${esc(r.n)}</button>`).join('')}</div>
+    <button class="fsearch" data-act="food-add"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><span>${fpast?`What did you eat ${fdayLabel(fkey)==='Yesterday'?'yesterday':'on '+esc(fdayLabel(fkey))}?`:'What did you eat?'}</span></button>
+    <div class="qchips">${quickChips()}</div>
     ${foods.length?`<div>${(()=>{const G=MEALS.map(()=>[]);foods.forEach((f,i)=>G[mealOf(f.at)].push([f,i]));return G.map((g,m)=>{if(!g.length)return '';const kc=g.reduce((a,[f])=>a+(+f.kcal||0),0),pr=g.reduce((a,[f])=>a+(+f.p||0),0),op=!!mealOpen[m];
-      return `<button class="meal ${op?'open':''}" data-act="meal" data-m="${m}" aria-expanded="${op}"><span class="mt"><b>${MEALS[m]} <span class="muted" style="font-weight:600;font-size:12px">· ${g.length}</span></b><small>${esc(g.map(([f])=>(+f.q>1||+f.q<1?`${+f.q}× `:'')+f.n).join(' · '))}</small></span><span class="fk">${f0(kc)} kcal</span><span class="fk">${Math.round(pr)} g</span><span class="cv">›</span></button>${op?`<div class="mitems">${g.map(([f,i])=>`<div class="food"><span>${+f.q>1||+f.q<1?`${+f.q}× `:''}${esc(f.n)}</span><span class="fk">${f0(f.kcal)} kcal</span><span class="fk">${Math.round(f.p)} g</span><button class="fx" data-act="food-del" data-i="${i}" aria-label="Remove ${esc(f.n)}">×</button></div>`).join('')}</div>`:''}`}).join('')})()}${+fd.pextra?`<div class="food"><span class="muted">Extra protein</span><span class="fk"></span><span class="fk">${Math.round(fd.pextra)} g</span><span></span></div>`:''}</div>`:`<p class="muted" style="margin:0;font-size:13px">Nothing logged yet. Tap a meal above, or tap + Add food and type what you ate.</p>`}
+      return `<button class="meal ${op?'open':''}" data-act="meal" data-m="${m}" aria-expanded="${op}"><span class="mt"><b>${MEALS[m]} <span class="muted" style="font-weight:600;font-size:12px">· ${g.length}</span></b><small>${esc(g.map(([f])=>(+f.q>1||+f.q<1?`${+f.q}× `:'')+f.n).join(' · '))}</small></span><span class="fk">${f0(kc)} kcal</span><span class="fk">${Math.round(pr)} g</span><span class="cv">›</span></button>${op?`<div class="mitems">${g.map(([f,i])=>`<div class="food"><button class="fn" data-act="food-edit" data-i="${i}">${+f.q>1||+f.q<1?`${+f.q}× `:''}${esc(f.n)}</button><span class="fk">${f0(f.kcal)} kcal</span><span class="fk">${Math.round(f.p)} g</span><button class="fx" data-act="food-del" data-i="${i}" aria-label="Remove ${esc(f.n)}">×</button></div>`).join('')}<p class="muted" style="font-size:11.5px;margin:2px 0 8px 12px">Tap a food to change it.</p></div>`:''}`}).join('')})()}${+fd.pextra?`<div class="food"><span class="muted">Extra protein</span><span class="fk"></span><span class="fk">${Math.round(fd.pextra)} g</span><span></span></div>`:''}</div>`:`<p class="muted" style="margin:0;font-size:13px">Nothing logged yet. Search for anything, or tap a usual above.</p>`}
     <div class="row wrap" style="gap:6px"><span class="muted" style="font-size:12px;margin-right:auto">Protein only</span><button class="chip" data-act="prot" data-g="-10">−10</button><button class="chip" data-act="prot" data-g="10">+10</button><button class="chip" data-act="prot" data-g="20">+20</button><button class="chip" data-act="prot" data-g="30">+30</button></div></div>`;
   const shN=+fd.shake||0,crOn=!!fd.creatine,crN=fd.creatine===true?1:(+fd.creatine||0),crD=+st.creatineDose||5,stk=creatineStreak(d),l14=lastDays(d,14);
   h+=`<div class="card"><div class="row between"><h3>Shake &amp; creatine</h3><span class="pill ${stk>=7?'good':stk>0?'warn':'neutral'}">${stk?`${stk}-day creatine streak`:'Start a streak'}</span></div>
@@ -1035,7 +1670,7 @@ function settingsSheet(){
   <div class="row"><label class="btn ghost sm grow" for="imp-f" style="cursor:pointer">Restore from file</label><button class="btn ghost sm grow" data-act="import-show">Paste backup</button></div>
   <input type="file" id="imp-f" accept="application/json,.json,text/plain" hidden>
   <div id="imp" hidden><div class="field"><label for="imp-t">Paste backup text</label><textarea id="imp-t"></textarea></div><button class="btn ghost block" data-act="import">Import and merge</button></div>
-  <p class="mono muted" style="font-size:11px;margin:0">FORGE 170 · VERSION 8</p>
+  <p class="mono muted" style="font-size:11px;margin:0">FORGE 170 · VERSION 10</p>
   <p class="muted" style="font-size:12px;margin:0">Your data is stored only on this phone. ${st.lastBackup?`Last backup: ${shortDate(st.lastBackup)}.`:'No backup yet.'} Save a backup file to iCloud Drive once a week so you never lose your history. Imports merge with what's here and never delete anything.</p>`;
 }
 function summarySheet(s,prs){
@@ -1054,20 +1689,57 @@ function bowlSheet(){const b=bowlNut(bowlSel.p,bowlSel.b);return `<div class="ro
   <div class="row" style="justify-content:space-around;padding:12px;border-radius:14px;background:var(--surface2)"><div class="kv"><span class="k">Calories</span><span class="v">~${b.kcal}</span></div><div class="kv"><span class="k">Protein</span><span class="v">${b.p} g</span></div></div>
   <button class="btn primary block" data-act="bowl-add">Add bowl</button>
   <p class="muted" style="font-size:12px;margin:0">Protein for chicken breast, salmon, combo and filet &amp; broccoli comes from the menu. The rest, and all calories, are estimates.</p>`}
-function parsePreview(){if(!foodQ.trim())return '';const L=parseFood(foodQ);const ok=L.filter(x=>!x.unknown);const kc=ok.reduce((a,e)=>a+e.kcal,0),pr=ok.reduce((a,e)=>a+e.p,0);
-  return `<div class="parse">${L.map(x=>x.unknown?`<div class="food unk"><span>? ${esc(x.n)}</span><span class="fk">not found</span><span class="fk">add below</span></div>`:`<div class="food"><span>${x.q!==1?x.q+'× ':''}${esc(x.n)}</span><span class="fk">${Math.round(x.kcal)} kcal</span><span class="fk">${Math.round(x.p)} g</span></div>`).join('')}</div>
-  ${ok.length?`<button class="btn primary block" data-act="food-parse-add">Add ${ok.length} item${ok.length>1?'s':''} · ${Math.round(kc)} kcal · ${Math.round(pr)} g</button>`:''}`}
-function addSheet(){const rec=recentFoods(8);const mine=S.settings.myFoods||[];return `<div class="row between"><h3>Add food</h3><button class="chip" data-act="close">Done</button></div>
-  <div class="field"><label for="fq">Type what you ate, separated by commas</label><input id="fq" placeholder="bagel and cream cheese, 0.8 lb flank, 2 dates" autocomplete="off" value="${esc(foodQ)}"></div>
-  <div id="fprev">${parsePreview()}</div>
-  <div class="eyebrow">One tap</div><div class="qchips">${quickChips()}<button class="chip" data-act="q-shake">Protein shake</button>${rec.filter(r=>!r.k&&r.tag!=='bowl').map(r=>`<button class="chip" data-act="qfood" data-n="${esc(r.n)}">${esc(r.n)}</button>`).join('')}</div>
-  ${mine.length?`<div class="eyebrow">My foods</div><div class="qchips">${mine.map(f=>`<span class="chip" style="padding-right:4px"><button data-act="qfood" data-n="${esc(f.n)}" style="font-weight:700">${esc(f.n)} · ${f.kcal}</button><button data-act="myfood-del" data-n="${esc(f.n)}" aria-label="Remove ${esc(f.n)}" style="width:22px;color:var(--faint)">×</button></span>`).join('')}</div>`:''}
-  <div class="eyebrow">Something else</div>
+let fsess={},fres=[],fpick={},fcat=null;
+const fentry=n=>{const s=fsess[n],o=S.weights[fk()];return s&&o&&(o.food||[]).find(f=>f.id===s.id)};
+const cap=s=>{s=s.trim().slice(0,40);return s?s[0].toUpperCase()+s.slice(1):s};
+function foodRow(e){const i=fres.push(e)-1,on=fentry(e.n);return `<div class="frow"><button class="fmain" data-act="fadd" data-i="${i}"><b>${!on&&e.q!==1?+e.q.toFixed(2)+'× ':''}${esc(e.n)}</b><small>${Math.round(on?on.kcal:e.kcal)} kcal · ${Math.round(on?on.p:e.p)} g protein${e.mine?' · yours':''}</small></button>${on?`<span class="fstep"><button data-act="fdec" data-i="${i}" aria-label="One less ${esc(e.n)}">−</button><b>${+(+on.q).toFixed(2)}</b><button data-act="fadd" data-i="${i}" aria-label="One more ${esc(e.n)}">+</button></span>`:`<button class="fplus" data-act="fadd" data-i="${i}" aria-label="Add ${esc(e.n)}">+</button>`}</div>`}
+function sizeBtns(name,ix){return `<div class="fsizes">${SIZES.map(([l,k,p],i)=>`<button class="${ix!=null&&fpick[name]===i?'on':''}" data-act="${ix!=null?'fpick':'fsize'}" data-s="${i}" data-n="${esc(name)}"><b>${l}</b><small>${k} · ${p} g</small></button>`).join('')}</div>`}
+function parsePreview(){fres=[];
+  if(!foodQ.trim())return fcat!=null&&FCATS[fcat]?`<div>${FCATS[fcat].f.map(f=>foodRow({n:f.n,kcal:f.kcal,p:f.p,q:1})).join('')}</div>`:'';
+  const L=parseFood(foodQ);if(!L.length)return '';
+  if(L.length===1&&!L[0].own&&L[0].n!=='Quick entry'){
+    const r=parseAmt(foodQ),x=L[0],rows=[],seen={};const put=(e,mine)=>{if(seen[e.n])return;seen[e.n]=1;rows.push(foodRow(Object.assign({mine},e)))};
+    const M=findFoods(r.t,true);if(!x.unknown&&(x.sure||!M.length||M[0].cov<.85))put(x,(S.settings.myFoods||[]).some(f=>f.n===x.n));
+    M.filter(m=>m.cov>=.45&&m.s>M[0].s-.4).slice(0,9).forEach(m=>put(portion(m.f,r,m.A),!m.f.id));const nm=cap(x.rest||r.t||foodQ);
+    return `${rows.length?`<div>${rows.join('')}</div>`:''}<div class="fnone"><b>${rows.length?'Not what you had?':'Not in the list, but you can still log it.'}</b><span>Tap about how big “${esc(nm)}” was. It's saved for next time.</span>${sizeBtns(nm)}<span>Know the numbers? Type them after the name, like “${esc(nm.toLowerCase())} 600 cal 35 protein”.</span></div>`}
+  const E=parsedEntries(L),ok=E.filter(Boolean),kc=ok.reduce((a,e)=>a+e.kcal,0),pr=ok.reduce((a,e)=>a+e.p,0);
+  return `${ok.length?`<button class="btn primary block" data-act="food-parse-add">Add ${ok.length} item${ok.length>1?'s':''} · ${Math.round(kc)} kcal · ${Math.round(pr)} g</button>`:''}<div class="parse">${L.map((x,i)=>{const e=E[i],nm=cap(x.rest||x.n),doubt=x.unknown||!x.sure;return `<div class="food ${doubt&&fpick[nm]==null?'unk':''}"><span>${e?`${e.q!==1?+e.q.toFixed(2)+'× ':''}${x.unknown||x.sure||fpick[nm]!=null?'':'≈ '}${esc(e.n)}`:`? ${esc(nm)}`}</span><span class="fk">${e?Math.round(e.kcal)+' kcal':'pick a size'}</span><span class="fk">${e?Math.round(e.p)+' g':''}</span></div>${doubt?`<div class="fdoubt">${x.unknown?'':`<span>Closest match to “${esc(nm)}”. If that's wrong, tap a size:</span>`}${sizeBtns(nm,i)}</div>`:''}`}).join('')}</div>`}
+/* what "Add" will log for each parsed part; null when it still needs a size */
+function parsedEntries(L){return L.map(x=>{const nm=cap(x.rest||x.n);if(!x.sure&&fpick[nm]!=null){const z=SIZES[fpick[nm]];return {n:nm,kcal:z[1],p:z[2],q:1,own:true}}return x.unknown?null:x})}
+function rememberFood(n,kcal,p){S.settings.myFoods=(S.settings.myFoods||[]).filter(f=>f.n.toLowerCase()!==n.toLowerCase()).concat([{n,kcal:Math.round(kcal),p:Math.round(p*10)/10}]);saveSettings()}
+function sheetTally(){const o=S.weights[fk()]||{},t=dayTot(o),n=Object.keys(fsess).filter(fentry).length;return `${n?`${n} added · `:''}${esc(fdayLabel(fk()))}: ${f0(t.kcal)} kcal, ${Math.round(t.p)} g protein`}
+function refreshAdd(){const pv=$('#fprev');if(!pv)return;pv.innerHTML=parsePreview();const e=!foodQ.trim();$('#frest').hidden=!e||fcat!=null;$('#fclear').hidden=e;$('#fcats').hidden=!e;$$('#fcats .chip').forEach(c=>c.classList.toggle('on',+c.dataset.c===fcat));$('#ftally').innerHTML=sheetTally()}
+/* change how many of a logged food; keeps the shake counter right */
+function setQty(o,f,q,unit){if(f.tag==='shake')o.shake=Math.max(0,(+o.shake||0)+q-(+f.q||1));if(q<=0){o.food.splice(o.food.indexOf(f),1);return}f.kcal=Math.round(unit.kcal*q);f.p=Math.round(unit.p*q*10)/10;f.q=q}
+function bumpFood(n,d){const s=fsess[n];modDay(fk(),o=>{const f=o.food.find(x=>x.id===s.id);if(f)setQty(o,f,Math.round(((+f.q||1)+d)*1000)/1000,s)});render()}
+function addSheet(){const mine=S.settings.myFoods||[];return `<div class="fhead"><div class="row between"><h3>Add food</h3><button class="chip" data-act="close">Done</button></div>
+  <div class="fbox"><input id="fq" type="text" enterkeyhint="done" placeholder="Search, or say all of it" aria-label="Type what you ate" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(foodQ)}"><button id="fclear" data-act="fclear" aria-label="Clear" hidden>×</button></div>
+  <div class="mono muted" id="ftally" style="font-size:11px">${sheetTally()}</div></div>
+  <div class="chips" id="fcats">${FCATS.map((c,i)=>`<button class="chip" data-act="fcat" data-c="${i}">${esc(c.n)}</button>`).join('')}</div>
+  <div id="fprev"></div>
+  <div id="frest"><p class="muted" style="font-size:12.5px;margin:0">Several at once works: “two eggs, toast with butter and a cappuccino”. The mic on your keyboard is the fastest way.</p>
+  <div class="eyebrow">Your usual</div><div class="qchips">${quickChips(true)}<button class="chip" data-act="q-shake">Protein shake</button></div>
+  <div class="eyebrow">No time? Just tap a size</div>${sizeBtns('')}
+  ${mine.length?`<details><summary>My foods (${mine.length})</summary><div class="qchips">${mine.map(f=>`<span class="chip" style="padding-right:4px"><button data-act="qfood" data-n="${esc(f.n)}" style="font-weight:700">${esc(f.n)} · ${f.kcal}</button><button data-act="myfood-del" data-n="${esc(f.n)}" aria-label="Remove ${esc(f.n)}" style="width:22px;color:var(--faint)">×</button></span>`).join('')}</div></details>`:''}
+  <details><summary>Enter exact numbers</summary>
   <div class="field"><label for="fc-n">Name</label><input id="fc-n" placeholder="e.g. Mom's lentil soup"></div>
   <div class="fields2"><div class="field"><label for="fc-k">Calories</label><input id="fc-k" inputmode="numeric"></div><div class="field"><label for="fc-p">Protein (g)</label><input id="fc-p" inputmode="numeric"></div></div>
-  <label class="row" style="gap:10px;font-size:14px" for="fc-s"><input type="checkbox" id="fc-s" checked style="width:22px;height:22px;accent-color:var(--red)">Save to My foods so the type box knows it</label>
-  <button class="btn ghost block" data-act="food-custom">Add</button>
-  <p class="muted" style="font-size:12px;margin:0">Rough numbers are fine. The app learns your real maintenance calories by comparing what you log with your weight trend. Being consistent matters more than being exact.</p>`}
+  <label class="row" style="gap:10px;font-size:14px" for="fc-s"><input type="checkbox" id="fc-s" checked style="width:22px;height:22px;accent-color:var(--red)">Save to My foods</label>
+  <button class="btn ghost block" data-act="food-custom">Add</button></details>
+  <p class="muted" style="font-size:12px;margin:0">Numbers are typical portions, so treat them as estimates. A rough entry is better than an empty day, and you can tap any logged food later to fix it.</p></div>`}
+function openAdd(){foodQ='';fsess={};fpick={};fcat=null;openSheet(addSheet());$('#sheet').classList.add('tall');refreshAdd();$('#fq').focus({preventScroll:true})}
+let fed=null;
+function editSheet(f){const q=+f.q||1;fed={id:f.id,q,kcal:f.kcal/q,p:f.p/q};return `<div class="row between"><h3>Change food</h3><button class="chip" data-act="close">Close</button></div>
+  <div class="field"><label for="fe-n">Name</label><input id="fe-n" value="${esc(f.n)}" maxlength="60" autocomplete="off"></div>
+  <div class="field"><label for="fe-q">How many</label><div class="fqty"><button data-act="feq" data-d="-0.5" aria-label="Half less">−</button><input id="fe-q" inputmode="decimal" value="${+q.toFixed(2)}"><button data-act="feq" data-d="0.5" aria-label="Half more">+</button></div></div>
+  <div class="fields2"><div class="field"><label for="fe-k">Total calories</label><input id="fe-k" inputmode="numeric" value="${Math.round(f.kcal)}"></div><div class="field"><label for="fe-p">Total protein (g)</label><input id="fe-p" inputmode="decimal" value="${Math.round(f.p*10)/10}"></div></div>
+  ${f.tag==='shake'?'':`<label class="row" style="gap:10px;font-size:14px" for="fe-s"><input type="checkbox" id="fe-s" ${(S.settings.myFoods||[]).some(m=>m.n===f.n)?'checked':''} style="width:22px;height:22px;accent-color:var(--red)">Use these numbers next time too</label>`}
+  <button class="btn primary block" data-act="fe-save">Save</button><button class="btn danger block" data-act="fe-del">Remove</button>`}
+function feScale(){const q=num($('#fe-q').value);if(!(q>0))return;$('#fe-k').value=Math.round(fed.kcal*q);$('#fe-p').value=Math.round(fed.p*q*10)/10;fed.q=q}
+/* foods usually eaten several at a time (skewers, eggs) ask how many */
+function manySheet(n){const f=recentFoods(300).find(x=>x.n===n);if(!f)return '';const us=usualCount(n);return `<div class="row between"><h3>${esc(n)}</h3><button class="chip" data-act="close">Close</button></div><p class="muted" style="margin:0;font-size:13px">${Math.round(f.kcal)} kcal and ${Math.round(f.p*10)/10} g protein each. Tap how many.</p>
+  <div class="optgrid">${[1,2,3,4,5,6,7,8,10].map(q=>`<button class="btn ${q===us?'primary':'ghost'}" style="flex:1 1 28%;min-width:84px;height:64px;flex-direction:column;gap:2px" data-act="many-n" data-n="${esc(n)}" data-q="${q}"><span style="font-family:var(--display);font-size:22px;line-height:1">${q}</span><span style="font-size:10.5px;font-weight:600;opacity:.75">${Math.round(f.kcal*q)} kcal · ${Math.round(f.p*q)} g</span></button>`).join('')}</div>`}
+function usualCount(n){const K=Object.keys(S.weights).sort().reverse();for(const k of K){const L=((S.weights[k]||{}).food||[]).filter(f=>f.n===n);if(L.length)return L.reduce((a,f)=>a+(+f.q||1),0)}return 1}
 /* ---------- actions ---------- */
 function go(t){tab=t;try{localStorage.setItem(LS+'.tab',t)}catch(e){}render();window.scrollTo({top:0});if(t==='train'&&S.active)keepAwake()}
 $$('.tab').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
@@ -1092,9 +1764,22 @@ document.addEventListener('click',e=>{
   case 'chips-more':chipsAll=!chipsAll;render();break;
   case 'shake':qsel={};openSheet(qSheet('shake'));break;
   case 'shake-undo':{const k=fk();modDay(k,o=>{const i=o.food.map(f=>f.tag).lastIndexOf('shake');if(i>=0)o.food.splice(i,1);else o.pextra=Math.max(0,(+o.pextra||0)-(+S.settings.shakeProtein||35));o.shake=Math.max(0,(+o.shake||0)-1)});render();toast('Removed one shake');break}
-  case 'food-add':foodQ='';openSheet(addSheet(),r=>{});break;
-  case 'food-del':{const i=+b.dataset.i;modDay(fk(),o=>{const f=o.food[i];if(!f)return;if(f.tag==='shake')o.shake=Math.max(0,(+o.shake||0)-1);o.food.splice(i,1)});render();break}
-  case 'qfood':{let f=null;if(b.dataset.id)f=FOODS.find(x=>x.id===b.dataset.id);else{const n=b.dataset.n;f=recentFoods(50).find(x=>x.n===n)||allFoods().find(x=>x.n===n)}if(!f)return;closeSheetIfOpen();addFoods([{n:f.n,kcal:f.kcal,p:f.p,q:1,tag:f.tag,k:b.dataset.id||f.k||null}]);break}
+  case 'food-add':openAdd();break;
+  case 'fclear':foodQ='';$('#fq').value='';refreshAdd();$('#fq').focus({preventScroll:true});break;
+  case 'fcat':{const c=+b.dataset.c;fcat=fcat===c?null:c;refreshAdd();break}
+  case 'fadd':{const e=fres[+b.dataset.i];if(!e)return;if(fentry(e.n))bumpFood(e.n,1);else{const [id]=addFoods([e]);fsess[e.n]={id,kcal:e.kcal/e.q,p:e.p/e.q}}refreshAdd();const i=$('#fq');if(document.activeElement===i)i.select();break}
+  case 'fdec':{const e=fres[+b.dataset.i];if(!e||!fentry(e.n))return;bumpFood(e.n,-1);refreshAdd();break}
+  case 'fsize':{const z=SIZES[+b.dataset.s],n=b.dataset.n;if(n)rememberFood(n,z[1],z[2]);foodQ='';closeSheet();addFoods([{n:n||z[0],kcal:z[1],p:z[2],q:1}]);break}
+  case 'fpick':{const n=b.dataset.n,i=+b.dataset.s;if(fpick[n]===i)delete fpick[n];else fpick[n]=i;refreshAdd();break}
+  case 'many':openSheet(manySheet(b.dataset.n));break;
+  case 'many-n':{const f=recentFoods(300).find(x=>x.n===b.dataset.n),q=+b.dataset.q;closeSheet();if(f)addFoods([{n:f.n,kcal:f.kcal*q,p:f.p*q,q,tag:f.tag,k:f.k}]);break}
+  case 'food-edit':{const f=((S.weights[fk()]||{}).food||[])[+b.dataset.i];if(f){if(!f.id)modDay(fk(),o=>{o.food[+b.dataset.i].id=uid()});openSheet(editSheet(S.weights[fk()].food[+b.dataset.i]))}break}
+  case 'feq':{const i=$('#fe-q');i.value=Math.max(.5,Math.round(((num(i.value)||0)+(+b.dataset.d))*100)/100);feScale();break}
+  case 'fe-save':{const n=$('#fe-n').value.trim(),q=num($('#fe-q').value),kc=num($('#fe-k').value),pr=num($('#fe-p').value)||0,keep=$('#fe-s')&&$('#fe-s').checked;if(!n||!(q>0)||kc==null||kc<0||pr<0){toast('Check the name, amount and calories');return}
+    modDay(fk(),o=>{const f=o.food.find(x=>x.id===fed.id);if(!f)return;if(f.n!==n){f.n=n;if(f.tag!=='shake'){f.k=null;f.tag=null}}setQty(o,f,q,{kcal:kc/q,p:pr/q})});if(keep)rememberFood(n,kc/q,pr/q);closeSheet();render();toast('Updated '+n);break}
+  case 'fe-del':{modDay(fk(),o=>{const f=o.food.find(x=>x.id===fed.id);if(f)setQty(o,f,0)});closeSheet();render();toast('Removed');break}
+  case 'food-del':{const i=+b.dataset.i;modDay(fk(),o=>{const f=o.food[i];if(!f)return;setQty(o,f,0)});render();break}
+  case 'qfood':{let f=null;if(b.dataset.id)f=FOODS.find(x=>x.id===b.dataset.id);else{const n=b.dataset.n;f=(S.settings.myFoods||[]).find(x=>x.n===n)||recentFoods(300).find(x=>x.n===n)||allFoods().find(x=>x.n===n)}if(!f)return;closeSheetIfOpen();addFoods([{n:f.n,kcal:f.kcal,p:f.p,q:1,tag:f.tag,k:b.dataset.id||f.k||null}]);break}
   case 'q-shake':closeSheetIfOpen();addFoods([shakeFood()]);break;
   case 'eggs':qsel={};openSheet(qSheet('eggs'));break;
   case 'qsheet':qsel={};openSheet(qSheet(b.dataset.k));break;
@@ -1104,9 +1789,10 @@ document.addEventListener('click',e=>{
   case 'bowl-p':bowlSel.p=b.dataset.v;$('#sheetIn').innerHTML='<div class="grab"></div>'+bowlSheet();break;
   case 'bowl-b':bowlSel.b=b.dataset.v;$('#sheetIn').innerHTML='<div class="grab"></div>'+bowlSheet();break;
   case 'bowl-add':{S.settings.lastBowl={p:bowlSel.p,b:bowlSel.b};saveSettings();closeSheet();addFoods([Object.assign(bowlNut(bowlSel.p,bowlSel.b),{q:1,k:'bowl'})]);break}
-  case 'food-parse-add':{const L=parseFood(foodQ);if(!L.some(x=>!x.unknown)){toast('Nothing recognized yet. Try "4 eggs, cappuccino".');return}closeSheet();addFoods(L);foodQ='';break}
-  case 'food-custom':{const n=($('#fc-n').value||'').trim().slice(0,40),kc=num($('#fc-k').value),pr=num($('#fc-p').value);if(!n||kc==null){toast('Enter a name and calories');return}if($('#fc-s').checked){S.settings.myFoods=(S.settings.myFoods||[]).filter(f=>f.n!==n).concat([{n,kcal:kc,p:pr||0}]);saveSettings()}closeSheet();addFoods([{n,kcal:kc,p:pr||0,q:1}]);break}
-  case 'myfood-del':{S.settings.myFoods=(S.settings.myFoods||[]).filter(f=>f.n!==b.dataset.n);saveSettings();$('#sheetIn').innerHTML='<div class="grab"></div>'+addSheet();break}
+  case 'food-parse-add':{const L=parseFood(foodQ),E=parsedEntries(L),ok=E.filter(Boolean);if(!ok.length){toast('Pick a size for it first');return}ok.forEach(e=>{if(e.own)rememberFood(e.n,e.kcal/e.q,e.p/e.q)});
+    foodQ=L.filter((x,i)=>!E[i]).map(x=>x.n).join(', ');fpick={};addFoods(ok);if(foodQ){$('#fq').value=foodQ;refreshAdd();toast('Added. Pick a size for the rest.')}else closeSheet();break}
+  case 'food-custom':{const n=($('#fc-n').value||'').trim().slice(0,40),kc=num($('#fc-k').value),pr=num($('#fc-p').value);if(!n||kc==null){toast('Enter a name and calories');return}if($('#fc-s').checked){rememberFood(n,kc,pr||0)}closeSheet();addFoods([{n,kcal:kc,p:pr||0,q:1}]);break}
+  case 'myfood-del':{S.settings.myFoods=(S.settings.myFoods||[]).filter(f=>f.n!==b.dataset.n);saveSettings();$('#sheetIn').innerHTML='<div class="grab"></div>'+addSheet();$('#frest details').open=true;refreshAdd();break}
   case 'creatine':{const k=fk();const o=S.weights[k]||{};const n=(o.creatine===true?1:(+o.creatine||0))+1;const dz=+S.settings.creatineDose||5;patchDay(k,{creatine:n});render();toast(n===1?'Creatine ✓ · '+creatineStreak(S)+'-day streak':`Creatine · ${n*dz} g today${n*dz>25?' · more than a loading dose':''}`);break}
   case 'crea-undo':{const k=fk();const o=S.weights[k]||{};const n=(o.creatine===true?1:(+o.creatine||0))-1;patchDay(k,{creatine:n>0?n:null});render();break}
   case 'tpl':{const t=TEMPLATES[+b.dataset.i];startWorkout(t.name,resolveTpl(t));break}
@@ -1191,11 +1877,13 @@ function fallbackCopy(txt){const t=document.createElement('textarea');t.value=tx
 
 document.addEventListener('input',e=>{
   const t=e.target;
-  if(t.id==='fq'){foodQ=t.value;const pv=$('#fprev');if(pv)pv.innerHTML=parsePreview();return}
+  if(t.id==='fq'){foodQ=t.value;fcat=null;refreshAdd();return}
+  if(t.id==='fe-q'){feScale();return}
   if(t.id==='pq'){pickerQ=t.value;const L=$('#sheetIn');const pos=t.selectionStart;L.innerHTML='<div class="grab"></div>'+exPicker();const n=$('#pq');n.focus();try{n.setSelectionRange(pos,pos)}catch(er){}return}
   if(t.id==='wname'&&S.active){S.active.name=t.value;saveActive();return}
   const setEl=t.closest('.set');if(setEl&&S.active){const ei=+t.closest('.ex').dataset.ei,si=+setEl.dataset.si;const v=t.value.trim();S.active.ex[ei].sets[si][t.dataset.f]=v===''?'':(num(v)??'');saveActive();updTotals();if(t.dataset.f==='w')refreshPlates(ei)}
 });
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.id!=='fq')return;e.preventDefault();const b=$('#fprev [data-act="food-parse-add"]')||(parseSeg(foodQ)||{}).sure&&$('#fprev .fmain');if(b)b.click();else e.target.blur()});
 document.addEventListener('focusin',e=>{const t=e.target;if(t.matches('.stp input,#w-today'))setTimeout(()=>{try{t.select()}catch(er){}},0)});
 
 /* ---------- sample data (preview only, never saved) ---------- */
