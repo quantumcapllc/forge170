@@ -1291,11 +1291,25 @@ function foodScore(T,f,live){let best=null;const wq=T.map((w,i)=>F_WEAK.has(w)?.
 /* ranked matches for some text; foods the user saved come first when equally good */
 function findFoods(text,live){const T=ftok(text);if(!T.length)return [];const all=allFoods();if(!fvocab)fvocab=new Set(FOODS.flatMap(f=>f.a.flatMap(ftok)));
   const out=[];all.forEach(f=>{const m=foodScore(T,f,live);if(m){if(!f.id)m.s+=.12;out.push(m)}});return out.sort((a,b)=>b.s-a.s||a.f.n.length-b.f.n.length)}
+/* shakes and teriyaki bowls are built from options, so give search a ready-made version of each */
+function builtFoods(){const am=+S.settings.amPB||0;return [['whey',0,'protein shake'],['nowhey',am,'smoothie']].map(([v,pb,a])=>Object.assign(shakeFood(v,pb),{id:'b'+v,a:[a]})).concat(BOWL_P.flatMap(([n])=>['Rice','Half & half','Salad'].map(b=>Object.assign(bowlNut(n,b),{id:'b'+n+b,k:'bowl',a:[`${n} teriyaki bowl ${b}`]}))))}
+/* results while typing: every word only needs its first letters ("chi sal", "bee bro"). Foods the user eats or saved, and names that start with the text, come first. */
+function liveFoods(text){
+  const words=text.toLowerCase().replace(/[^\p{L}\p{N}%]+/gu,' ').trim().split(' ').filter(Boolean);if(!words.length)return [];
+  const last=words[words.length-1],T0=ftok(text),T=(F_STOP.has(last)?T0.concat(last):T0).map(q=>/^k[aeo]b[aeo]?$/.test(q)?'kab':q.length>4?q.replace(/ie?$/,''):q);
+  const use={},cut=Date.now()-45*DAY;Object.values(S.weights).forEach(o=>new Set(((o&&o.food)||[]).filter(f=>f.at>cut).map(f=>quickKey(f.n)||f.k||f.n)).forEach(n=>use[n]=(use[n]||0)+1));
+  const rank=T=>{if(!T.length)return [];if(!fvocab)fvocab=new Set(FOODS.flatMap(f=>f.a.flatMap(ftok)));const out=[];
+    allFoods().concat(builtFoods()).forEach(f=>{let best=0;const nm=bare(f.n);[nm].concat(f.a).forEach((h,hi)=>{const H=ftok(h);let ex=0;const used={};
+        for(const q of T){let i=H.findIndex((a,i)=>!used[i]&&a===q);if(i>=0)ex++;else i=H.findIndex((a,i)=>!used[i]&&a.startsWith(q));if(i<0)i=H.findIndex((a,i)=>!used[i]&&wordSim(q,a)>=.85);if(i<0)return;used[i]=1}
+        const s=2+(hi?0:.5)+(H[0].startsWith(T[0])?.5:0)+.4*ex/T.length+.3*T.length/H.length;if(s>best)best=s});
+      if(best)out.push({f,s:best+(f.id?0:.6)+Math.min(.9,.15*(use[quickKey(f.n)||f.n]||0))+(/^d\d/.test(f.id||'')?0:f.k==='bowl'?-.6:.35)})});
+    return out.sort((a,b)=>b.s-a.s||a.f.n.length-b.f.n.length)};
+  const r=rank(T);return r.length||T.length===T0.length?r:rank(T0)}
 /* pull amounts out of the text: "2", "1/2", "a couple of", "8 oz", "x3", "900 cal 40 protein" */
 function parseAmt(seg){
   let s=' '+seg.trim().toLowerCase().replace(/[½¼¾⅓⅔]/g,c=>' '+FRAC[c].toFixed(3)+' ').replace(/\s+/g,' ')+' ';const r={q:1,num:false,grams:null,wlab:'',kc:null,pr:null,unit:'',size:null};let m;
   if((m=s.match(/\s(\d+(?:\.\d+)?)\s*(?:k?cals?|calories|kilocalories)\b/))){r.kc=+m[1];s=s.replace(m[0],' ');if((m=s.match(/\s(\d+(?:\.\d+)?)\s*(?:g|grams?)?\s*(?:of\s+)?(?:protein|prot|p)\b/))||(m=s.match(/\sprotein\s*(\d+(?:\.\d+)?)\s*(?:g|grams?)?\b/))){r.pr=+m[1];s=s.replace(m[0],' ')}}
-  if((m=s.match(/(\d+(?:\.\d+)?|\d+\/\d+|half a|a)\s*(lbs?|pounds?|oz|ounces?|grams?|g|kg|kilos?)\b/))){const v=m[1]==='a'?1:m[1]==='half a'?.5:m[1].includes('/')?m[1].split('/')[0]/m[1].split('/')[1]:+m[1],u=m[2];const lb=u[0]==='l'||u[0]==='p',oz=u[0]==='o',kg=u[0]==='k';if(v>0&&isFinite(v)){r.grams=v*(lb?453.6:oz?28.35:kg?1000:1);r.wlab=`${+v.toFixed(2)} ${lb?'lb':oz?'oz':kg?'kg':'g'}`;s=s.slice(0,m.index)+' '+s.slice(m.index+m[0].length)}}
+  if((m=s.match(/(?<![a-z\d.\/])(\d+\/\d+|\d+(?:\.\d+)?|half a|a)\s*(lbs?|pounds?|oz|ounces?|grams?|g|kg|kilos?)\b/))){const v=m[1]==='a'?1:m[1]==='half a'?.5:m[1].includes('/')?m[1].split('/')[0]/m[1].split('/')[1]:+m[1],u=m[2];const lb=u[0]==='l'||u[0]==='p',oz=u[0]==='o',kg=u[0]==='k';if(v>0&&isFinite(v)){r.grams=v*(lb?453.6:oz?28.35:kg?1000:1);r.wlab=`${+v.toFixed(2)} ${lb?'lb':oz?'oz':kg?'kg':'g'}`;s=s.slice(0,m.index)+' '+s.slice(m.index+m[0].length)}}
   s=s.replace(/\s+/g,' ').trim().replace(/^(?:for (?:breakfast|lunch|dinner|snack) )?(?:i |we )?(?:just )?(?:had |ate |have |drank )?/,'').replace(/\s*\b(?:for|at) (?:breakfast|lunch|dinner|a snack|snack)$/,'');
   if((m=s.match(/^(\d+)\s+(?:and\s+)?(0\.\d+|\d+\/\d+)(?=\s)/))||(m=s.match(/^()(\d+\/\d+)(?=\s)/))){const f=m[2].includes('/')?m[2].split('/')[0]/m[2].split('/')[1]:+m[2];const v=(+m[1]||0)+f;if(isFinite(v)&&v>0){r.q=v;r.num=true}s=s.slice(m[0].length)}
   else if((m=s.match(/^(\d+(?:\.\d+)?)(?![\d%])\s*(?:x\s+|×\s*)?/))){r.q=+m[1]||1;r.num=true;s=s.slice(m[0].length)}
@@ -1678,7 +1692,7 @@ function settingsSheet(){
   <div class="row"><label class="btn ghost sm grow" for="imp-f" style="cursor:pointer">Restore from file</label><button class="btn ghost sm grow" data-act="import-show">Paste backup</button></div>
   <input type="file" id="imp-f" accept="application/json,.json,text/plain" hidden>
   <div id="imp" hidden><div class="field"><label for="imp-t">Paste backup text</label><textarea id="imp-t"></textarea></div><button class="btn ghost block" data-act="import">Import and merge</button></div>
-  <p class="mono muted" style="font-size:11px;margin:0">FORGE 170 · VERSION 10</p>
+  <p class="mono muted" style="font-size:11px;margin:0">FORGE 170 · VERSION 11</p>
   <p class="muted" style="font-size:12px;margin:0">Your data is stored only on this phone. ${st.lastBackup?`Last backup: ${shortDate(st.lastBackup)}.`:'No backup yet.'} Save a backup file to iCloud Drive once a week so you never lose your history. Imports merge with what's here and never delete anything.</p>`;
 }
 function summarySheet(s,prs){
@@ -1704,14 +1718,19 @@ function foodRow(e){const i=fres.push(e)-1,on=fentry(e.n);return `<div class="fr
 function sizeBtns(name,ix){return `<div class="fsizes">${SIZES.map(([l,k,p],i)=>`<button class="${ix!=null&&fpick[name]===i?'on':''}" data-act="${ix!=null?'fpick':'fsize'}" data-s="${i}" data-n="${esc(name)}"><b>${l}</b><small>${k} · ${p} g</small></button>`).join('')}</div>`}
 function parsePreview(){fres=[];
   if(!foodQ.trim())return fcat!=null&&FCATS[fcat]?`<div>${FCATS[fcat].f.map(f=>foodRow({n:f.n,kcal:f.kcal,p:f.p,q:1})).join('')}</div>`:'';
-  const L=parseFood(foodQ);if(!L.length)return '';
+  const amt=parseAmt(foodQ),whole=/[,;\n+]/.test(foodQ)||amt.kc!=null?[]:liveFoods(amt.t);let L=parseFood(foodQ);if(!L.length)return '';
+  if(L.length>1&&whole.length&&!L.every(x=>x.sure))L=[parseSeg(foodQ)];
   if(L.length===1&&!L[0].own&&L[0].n!=='Quick entry'){
     const r=parseAmt(foodQ),x=L[0],rows=[],seen={};const put=(e,mine)=>{if(seen[e.n])return;seen[e.n]=1;rows.push(foodRow(Object.assign({mine},e)))};
-    const M=findFoods(r.t,true);if(!x.unknown&&(x.sure||!M.length||M[0].cov<.85))put(x,(S.settings.myFoods||[]).some(f=>f.n===x.n));
+    const M=whole.length?[]:findFoods(r.t,true);if(!x.unknown&&(x.sure||!whole.length))put(x,(S.settings.myFoods||[]).some(f=>f.n===x.n));
+    whole.slice(0,12).forEach(m=>put(Object.assign(portion(m.f,r,ftok(m.f.a[0])),m.f.k?{tag:m.f.tag,k:m.f.k}:{}),!m.f.id));
     M.filter(m=>m.cov>=.45&&m.s>M[0].s-.4).slice(0,9).forEach(m=>put(portion(m.f,r,m.A),!m.f.id));const nm=cap(x.rest||r.t||foodQ);
     return `${rows.length?`<div>${rows.join('')}</div>`:''}<div class="fnone"><b>${rows.length?'Not what you had?':'Not in the list, but you can still log it.'}</b><span>Tap about how big “${esc(nm)}” was. It's saved for next time.</span>${sizeBtns(nm)}<span>Know the numbers? Type them after the name, like “${esc(nm.toLowerCase())} 600 cal 35 protein”.</span></div>`}
+  const tail=foodTail(),more=L[L.length-1].sure||!tail.t?[]:liveFoods(tail.t).slice(0,6);
   const E=parsedEntries(L),ok=E.filter(Boolean),kc=ok.reduce((a,e)=>a+e.kcal,0),pr=ok.reduce((a,e)=>a+e.p,0);
-  return `${ok.length?`<button class="btn primary block" data-act="food-parse-add">Add ${ok.length} item${ok.length>1?'s':''} · ${Math.round(kc)} kcal · ${Math.round(pr)} g</button>`:''}<div class="parse">${L.map((x,i)=>{const e=E[i],nm=cap(x.rest||x.n),doubt=x.unknown||!x.sure;return `<div class="food ${doubt&&fpick[nm]==null?'unk':''}"><span>${e?`${e.q!==1?+e.q.toFixed(2)+'× ':''}${x.unknown||x.sure||fpick[nm]!=null?'':'≈ '}${esc(e.n)}`:`? ${esc(nm)}`}</span><span class="fk">${e?Math.round(e.kcal)+' kcal':'pick a size'}</span><span class="fk">${e?Math.round(e.p)+' g':''}</span></div>${doubt?`<div class="fdoubt">${x.unknown?'':`<span>Closest match to “${esc(nm)}”. If that's wrong, tap a size:</span>`}${sizeBtns(nm,i)}</div>`:''}`}).join('')}</div>`}
+  return `${ok.length?`<button class="btn primary block" data-act="food-parse-add">Add ${ok.length} item${ok.length>1?'s':''} · ${Math.round(kc)} kcal · ${Math.round(pr)} g</button>`:''}<div class="parse">${L.map((x,i)=>{const e=E[i],nm=cap(x.rest||x.n),doubt=x.unknown||!x.sure;return `<div class="food ${doubt&&fpick[nm]==null?'unk':''}"><span>${e?`${e.q!==1?+e.q.toFixed(2)+'× ':''}${x.unknown||x.sure||fpick[nm]!=null?'':'≈ '}${esc(e.n)}`:`? ${esc(nm)}`}</span><span class="fk">${e?Math.round(e.kcal)+' kcal':'pick a size'}</span><span class="fk">${e?Math.round(e.p)+' g':''}</span></div>${doubt?`<div class="fdoubt">${more.length&&i===L.length-1?`<div class="qchips">${more.map(m=>`<button class="chip" data-act="fcomp" data-n="${esc(m.f.a[0])}">${esc(m.f.n)}</button>`).join('')}</div>`:''}${x.unknown?'':`<span>Closest match to “${esc(nm)}”. If that's wrong, tap a size:</span>`}${sizeBtns(nm,i)}</div>`:''}`}).join('')}</div>`}
+/* the food still being typed at the end of a longer line */
+function foodTail(){const m=foodQ.match(/^([\s\S]*(?:[,;\n+]|\s(?:and|with|w\/|&|plus)\s))?([\s\S]*)$/i),t=parseAmt(m[2]).t,i=t?m[2].toLowerCase().lastIndexOf(t):-1;return {t,head:(m[1]||'')+(i>0?m[2].slice(0,i):'')}}
 /* what "Add" will log for each parsed part; null when it still needs a size */
 function parsedEntries(L){return L.map(x=>{const nm=cap(x.rest||x.n);if(!x.sure&&fpick[nm]!=null){const z=SIZES[fpick[nm]];return {n:nm,kcal:z[1],p:z[2],q:1,own:true}}return x.unknown?null:x})}
 function rememberFood(n,kcal,p){S.settings.myFoods=(S.settings.myFoods||[]).filter(f=>f.n.toLowerCase()!==n.toLowerCase()).concat([{n,kcal:Math.round(kcal),p:Math.round(p*10)/10}]);saveSettings()}
@@ -1774,6 +1793,7 @@ document.addEventListener('click',e=>{
   case 'shake-undo':{const k=fk();modDay(k,o=>{const i=o.food.map(f=>f.tag).lastIndexOf('shake');if(i>=0)o.food.splice(i,1);else o.pextra=Math.max(0,(+o.pextra||0)-(+S.settings.shakeProtein||35));o.shake=Math.max(0,(+o.shake||0)-1)});render();toast('Removed one shake');break}
   case 'food-add':openAdd();break;
   case 'fclear':foodQ='';$('#fq').value='';refreshAdd();$('#fq').focus({preventScroll:true});break;
+  case 'fcomp':{foodQ=foodTail().head.replace(/([^\s])$/,'$1 ')+b.dataset.n;const i=$('#fq');i.value=foodQ;refreshAdd();i.focus({preventScroll:true});i.setSelectionRange(foodQ.length,foodQ.length);break}
   case 'fcat':{const c=+b.dataset.c;fcat=fcat===c?null:c;refreshAdd();break}
   case 'fadd':{const e=fres[+b.dataset.i];if(!e)return;if(fentry(e.n))bumpFood(e.n,1);else{const [id]=addFoods([e]);fsess[e.n]={id,kcal:e.kcal/e.q,p:e.p/e.q}}refreshAdd();const i=$('#fq');if(document.activeElement===i)i.select();break}
   case 'fdec':{const e=fres[+b.dataset.i];if(!e||!fentry(e.n))return;bumpFood(e.n,-1);refreshAdd();break}
